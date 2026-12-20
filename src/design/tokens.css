@@ -1,0 +1,67 @@
+:root {
+  --night: #0b1a3a;
+  --surface: #12234f;
+  --gold: #f2c14e;
+  --ribbon: #c8102e;
+  --pine: #1f6b3a;
+  --lcs-blue: #2f5bea;
+  --lcs-green: #22a559;
+  --snow: #f5f8ff;
+  --cream: #fbf3e4;
+  --muted: #a9b6d6;
+  --ink: #0e1630;
+  --on-night: #eaf0ff;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-30: 30px;
+  --fs-36: 36px;
+  --fs-48: 48px;
+  --fs-60: 60px;
+
+  --lh-body: 1.5;
+  --lh-title: 1.2;
+
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-20: 20px;
+  --radius-28: 28px;
+  --radius-pill: 999px;
+
+  --elev-1: 0 8px 24px rgba(242, 193, 78, 0.12);
+  --elev-2: 0 16px 40px rgba(242, 193, 78, 0.18);
+  --elev-3: 0 28px 64px rgba(200, 16, 46, 0.18);
+
+  --ease-ceremony: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-micro: 150ms;
+  --dur-ui: 250ms;
+  --dur-ceremony: 800ms;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --touch: 44px;
+  --read-max: 68ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 1ms;
+    --dur-ui: 1ms;
+    --dur-ceremony: 1ms;
+  }
+}
