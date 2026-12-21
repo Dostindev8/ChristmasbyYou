@@ -80,11 +80,11 @@ export function Hub({ slug }: { slug: string }) {
       <div className="section">
         <h1>{scene.tree.displayName}</h1>
         <p className="muted">Nivel de fiesta {scene.partyLevel}/12 · Entrega el {scene.tree.sendDateLabel}</p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn btn-ghost" type="button" onClick={() => setTab("scene")}>Aldea</button>
-          <button className="btn btn-ghost" type="button" onClick={() => setTab("agenda")}>Agenda</button>
-          <button className="btn btn-ghost" type="button" onClick={() => setTab("armar")}>Armar</button>
-          <button className="btn btn-gold" type="button" onClick={() => setTab("bandeja")}>Bandeja</button>
+        <div className="tabs" role="tablist" aria-label="Mi Navidad">
+          <button className="btn btn-ghost" type="button" role="tab" aria-current={tab === "scene"} onClick={() => setTab("scene")}>Aldea</button>
+          <button className="btn btn-ghost" type="button" role="tab" aria-current={tab === "agenda"} onClick={() => setTab("agenda")}>Agenda</button>
+          <button className="btn btn-ghost" type="button" role="tab" aria-current={tab === "armar"} onClick={() => setTab("armar")}>Armar</button>
+          <button className="btn btn-ghost" type="button" role="tab" aria-current={tab === "bandeja"} onClick={() => setTab("bandeja")}>Bandeja</button>
         </div>
         {ok ? <p className="success">{ok}</p> : null}
         {tab === "scene" ? (

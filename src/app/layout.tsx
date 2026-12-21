@@ -6,8 +6,14 @@ const display = Fraunces({ subsets: ["latin"], variable: "--font-display-loaded"
 const body = Inter({ subsets: ["latin"], variable: "--font-body-loaded", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Aguinaldo — Navidad Virtual por WhatsApp",
-  description: "Arma cartas y regalos sellados, programa el día y envíalos por WhatsApp. Hecho por Logic Code Spot.",
+  title: "ChristmasByou — Comparte la magia de la Navidad",
+  description: "Crea cartas navideñas selladas y envíalas por WhatsApp el 24, 25, 31 de diciembre o el 6 de enero. Hecho por Logic Code Spot.",
+};
+
+export const viewport = {
+  themeColor: "#0B1A3A",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
