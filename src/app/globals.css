@@ -78,8 +78,21 @@ button, a.btn, .hit { min-height: var(--touch); min-width: var(--touch); }
 .chrome-brand { display: flex; align-items: center; gap: 12px; }
 .brand {
   display: flex; align-items: center; gap: 10px; color: var(--snow); text-decoration: none; font-weight: 600;
+  overflow: visible;
 }
-.brand span { font-size: var(--fs-18); }
+.brand span { font-size: var(--fs-18); letter-spacing: -0.02em; }
+.lcs-badge {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  width: 120px;
+  height: auto;
+  flex-shrink: 0;
+}
+.lcs-badge.is-compact {
+  width: 68px;
+  height: 58px;
+}
 .nav { display: flex; gap: 6px; flex-wrap: wrap; }
 .nav a {
   color: var(--snow); text-decoration: none;

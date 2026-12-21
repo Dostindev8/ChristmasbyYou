@@ -6,8 +6,13 @@ const display = Fraunces({ subsets: ["latin"], variable: "--font-display-loaded"
 const body = Inter({ subsets: ["latin"], variable: "--font-body-loaded", display: "swap" });
 
 export const metadata: Metadata = {
+  applicationName: "ChristmasByou",
   title: "ChristmasByou — Comparte la magia de la Navidad",
-  description: "Crea cartas navideñas selladas y envíalas por WhatsApp el 24, 25, 31 de diciembre o el 6 de enero. Hecho por Logic Code Spot.",
+  description: "Crea cartas navideñas personalizadas y envíalas por WhatsApp el 24, 25, 31 de diciembre o el 6 de enero. Hecho por Logic Code Spot.",
+  icons: {
+    icon: [{ url: "/brand/lcs-badge.png", type: "image/png" }],
+    apple: [{ url: "/brand/lcs-badge.png" }],
+  },
 };
 
 export const viewport = {
