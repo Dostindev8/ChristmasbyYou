@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; hue: number };
 
 /** Chispas doradas de un solo disparo (60–90). Se omite con prefers-reduced-motion. */
-export function SparkBurst({ active, className }: { active: boolean; className?: string }) {
+export function SparkBurst({ active, className, originX = 0.5, originY = 0.55 }: { active: boolean; className?: string; originX?: number; originY?: number }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -27,8 +27,8 @@ export function SparkBurst({ active, className }: { active: boolean; className?:
       const a = Math.random() * Math.PI * 2;
       const s = 90 + Math.random() * 260;
       return {
-        x: w / 2,
-        y: h * 0.55,
+        x: w * originX,
+        y: h * originY,
         vx: Math.cos(a) * s,
         vy: Math.sin(a) * s - 90,
         life: 0,
@@ -68,7 +68,7 @@ export function SparkBurst({ active, className }: { active: boolean; className?:
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [active]);
+  }, [active, originX, originY]);
 
   return <canvas ref={ref} className={className} aria-hidden />;
 }

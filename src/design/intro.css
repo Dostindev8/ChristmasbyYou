@@ -1,0 +1,219 @@
+/* ── Fondo vivo ─────────────────────────────────────────────────── */
+.living-base-wrap { position: absolute; inset: -3%; will-change: transform; transform: scale(1.045); }
+.living-base-wrap picture { display: block; width: 100%; height: 100%; }
+.living-base { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 30% center; }
+.living-snow { position: absolute; inset: 0; pointer-events: none; }
+.living-shade { pointer-events: none; }
+
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* Mientras dura la intro: desenfoque → nítido (0–0.8 s) y los primeros copos (0.8 s). */
+html[data-intro] { overflow: hidden; }
+html[data-intro="1"] .living-base { animation: scene-unblur 1.8s ease-out both; }
+html[data-intro="1"] .living-snow { animation: fade-in 1.4s 0.8s ease-out both; }
+@keyframes scene-unblur { from { filter: blur(20px) brightness(0.45); } to { filter: blur(0) brightness(1); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Control de música siempre visible ──────────────────────────── */
+.audio-toggle { z-index: 140; }
+
+/* ── Contenedor de la experiencia ───────────────────────────────── */
+.exp[data-phase="intro"] .exp-content { visibility: hidden; }
+
+/* ── Portada (overlay) ──────────────────────────────────────────── */
+.intro {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; justify-content: center; align-content: center; overflow: hidden;
+  --ch: min(92dvh, 133.33vw, 1040px);
+}
+.intro::before { content: ""; position: absolute; inset: 0; background: var(--navy-950); animation: fade-out 0.9s ease-out both; pointer-events: none; }
+.intro[data-phase="opening"] { animation: intro-out 0.9s 1.05s ease-in both; pointer-events: none; }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes intro-out { to { opacity: 0; } }
+
+.intro-skip {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 5;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid var(--line-gold); border-radius: var(--radius-pill);
+  background: rgba(1, 19, 46, 0.72); color: var(--cream-100); font-weight: 600; cursor: pointer;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.35s ease-out both;
+}
+.intro-skip:hover { border-color: var(--gold-400); color: var(--gold-400); }
+
+/* El farol se enciende (0.8–2.0 s). */
+.intro-lantern {
+  position: absolute; left: 50%; top: 52%; width: min(120vw, 1100px); aspect-ratio: 1; transform: translate(-72%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 190, 90, 0.5), rgba(255, 160, 50, 0.16) 45%, transparent 72%);
+  mix-blend-mode: screen; pointer-events: none;
+  animation: lantern-on 1.4s 0.8s ease-out both;
+}
+@keyframes lantern-on { 0% { opacity: 0; } 55% { opacity: 0.55; } 70% { opacity: 0.35; } 100% { opacity: 0.7; } }
+.intro[data-phase="opening"] .intro-lantern { animation: lantern-glow 1.2s ease-out both; }
+@keyframes lantern-glow { to { opacity: 1; filter: brightness(1.3); } }
+
+.intro-cover {
+  position: relative; z-index: 2;
+  width: calc(var(--ch) * 0.75); height: var(--ch);
+  container-type: size; perspective: 1600px;
+  animation: cover-rise 1.5s 2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.cover-img { object-fit: cover; }
+@keyframes cover-rise {
+  from { opacity: 0; transform: translateY(7%) scale(0.88) rotateX(10deg); filter: brightness(0.6); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.intro[data-phase="opening"] .intro-cover { animation: cover-zoom 1.15s 1.2s cubic-bezier(0.5, 0, 0.9, 0.4) both; }
+@keyframes cover-zoom { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.4); } }
+
+/* Fila superior: logo oficial | separador | wordmark. */
+.cover-brand { position: absolute; z-index: 3; top: 3.6%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.cover-brand img { width: 20cqw; height: auto; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55)); }
+.cover-brand i { width: 1px; height: 9cqw; background: rgba(246, 236, 217, 0.42); }
+.codespot { font-family: var(--font-body-loaded), var(--font-body); font-size: 9.2cqw; font-weight: 500; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+.codespot b { font-weight: 800; color: #4ea7ff; }
+
+/* Tapa: misma foto recortada al rectángulo de la tarjeta; gira en 3D desde su borde izquierdo. */
+.cover-lid, .cover-inside {
+  position: absolute; inset: 0;
+  clip-path: polygon(28.4% 21.3%, 91% 20.9%, 91.2% 85.8%, 28.4% 83.8%);
+}
+.cover-lid { z-index: 2; transform-origin: 28.4% 52%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.intro[data-phase="opening"] .cover-lid { animation: lid-open 1.05s 0.5s cubic-bezier(0.55, 0, 0.25, 1) both; }
+@keyframes lid-open { to { transform: rotateY(-158deg); } }
+
+.cover-inside {
+  z-index: 1; opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(255, 252, 235, 0.98) 0%, rgba(255, 233, 160, 0.9) 34%, rgba(245, 186, 62, 0.75) 66%, rgba(120, 70, 8, 0.9) 100%),
+    repeating-conic-gradient(from 8deg at 50% 62%, rgba(255, 244, 200, 0.5) 0 3deg, transparent 3deg 9deg);
+}
+.intro[data-phase="opening"] .cover-inside { animation: fade-in 0.5s 0.5s ease-out both; }
+
+/* Texto real (HTML) sobre la tapa. */
+.cover-face { position: absolute; z-index: 2; left: 28.4%; width: 62.6%; top: 21.8%; display: grid; justify-items: center; text-align: center; }
+.cover-face img { width: 24%; height: auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)); }
+.cover-title { margin: 2.2cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 7.6cqw; font-weight: 700; letter-spacing: -0.015em; color: var(--cream-100); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55); line-height: 1.05; }
+.cover-title em { font-style: normal; color: var(--gold-400); }
+.cover-tag { margin: 1.4cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 3.4cqw; line-height: 1.22; color: var(--cream-100); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.cover-tag strong { color: var(--gold-400); font-size: 1.28em; font-weight: 700; }
+
+/* Barrido de luz (2.4 s) sobre la carta. */
+.cover-sweep {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 236, 190, 0.55) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 140% 0;
+  animation: sweep 1.4s 2.4s ease-in-out both;
+}
+@keyframes sweep { from { background-position: 140% 0; } to { background-position: -40% 0; } }
+
+/* Lazo: brillo que respira desde 3.5 s; destello al abrir. */
+.cover-bow {
+  position: absolute; z-index: 3; left: 56%; top: 51%; width: 44cqw; aspect-ratio: 1.15; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 226, 140, 0.8), rgba(245, 186, 62, 0.28) 55%, transparent 80%);
+  opacity: 0; animation: bow-glow 2.6s 3.5s ease-in-out infinite;
+}
+@keyframes bow-glow { 0%, 100% { opacity: 0.12; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.06); } }
+.intro[data-phase="opening"] .cover-bow { animation: bow-pop 0.8s 0.1s ease-out both; }
+@keyframes bow-pop { 0% { opacity: 0.2; } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
+.cover-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 56% 51%, rgba(255, 244, 205, 0.95), rgba(255, 214, 120, 0.4) 35%, transparent 65%); }
+.intro[data-phase="opening"] .cover-flash { animation: flash 0.9s 0.25s ease-out both; }
+@keyframes flash { 0% { opacity: 0; } 25% { opacity: 0.85; } 100% { opacity: 0; } }
+
+.cover-sparks { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; }
+
+/* Botón «Abrir Carta»: aparece a los 3.5 s con pulso suave. */
+.intro-open {
+  position: absolute; z-index: 7; left: 50%; bottom: 3.2%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-width: min(72cqw, 340px); min-height: 56px; padding: 0 28px;
+  border: 1.5px solid var(--gold-400); border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #14306a, #071a40); color: #fff; font-size: 19px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(245, 186, 62, 0.14), 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 28px rgba(245, 186, 62, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  animation: open-in 0.6s 3.5s ease-out both, open-pulse 2.4s 4.1s ease-in-out infinite;
+}
+.intro-open:hover { filter: brightness(1.12); }
+.intro-open svg:first-child { color: #ffe08a; }
+.intro-open:disabled { cursor: default; animation: btn-press 0.45s ease-out both; }
+@keyframes open-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes open-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 186, 62, 0.14), 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 186, 62, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22); } 50% { box-shadow: 0 0 0 9px rgba(245, 186, 62, 0.08), 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 44px rgba(245, 186, 62, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22); } }
+@keyframes btn-press { 0% { transform: translateX(-50%) scale(1); opacity: 1; } 40% { transform: translateX(-50%) scale(0.92); opacity: 1; } 100% { transform: translateX(-50%) scale(0.9); opacity: 0; } }
+
+/* ── La ventana nace desde la carta, con destellos en el borde ─── */
+.exp[data-phase="opening"] .window { transform-origin: 50% 40vh; animation: window-born 1.15s 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes window-born {
+  from { transform: scale(0.2); opacity: 0; box-shadow: 0 6px 20px rgba(0, 4, 18, 0.5); filter: brightness(1.7); }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; filter: none; }
+}
+.exp[data-phase="opening"] .window::after {
+  content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--spin), transparent 0 62%, rgba(255, 232, 150, 0.95) 80%, rgba(255, 255, 255, 0.95) 84%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: spin 1.6s 0.95s linear both, fade-out 0.5s 2.1s ease-out forwards;
+}
+@keyframes spin { from { --spin: 0deg; } to { --spin: 360deg; } }
+
+/* El contenido entra en secuencia: navbar → título → texto → aviso → botones → pasos. */
+.exp[data-phase="opening"] .chrome { animation: rise-in 0.6s 1.3s ease-out both; }
+.exp[data-phase="opening"] .home h1 { animation: rise-in 0.65s 1.45s ease-out both; }
+.exp[data-phase="opening"] .home-lead { animation: rise-in 0.6s 1.58s ease-out both; }
+.exp[data-phase="opening"] .home-notice { animation: rise-in 0.6s 1.68s ease-out both; }
+.exp[data-phase="opening"] .home-cta { animation: rise-in 0.6s 1.78s ease-out both; }
+.exp[data-phase="opening"] .home-art { animation: rise-in 0.8s 1.5s ease-out both; }
+.exp[data-phase="opening"] .home-how { animation: rise-in 0.6s 1.95s ease-out both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Transición corta (250 ms) al navegar dentro del sitio. */
+.stage { animation: route-in 250ms ease-out backwards; }
+@keyframes route-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.exp[data-phase="opening"] .stage { animation: none; }
+
+.replay-intro {
+  display: inline-flex; align-items: center; gap: 8px; margin: 18px auto 0; min-height: 44px; padding: 0 18px;
+  border: 1px solid rgba(246, 236, 217, 0.28); border-radius: var(--radius-pill);
+  background: transparent; color: var(--cream-muted); font-size: 14px; cursor: pointer;
+}
+.replay-intro:hover { color: var(--gold-400); border-color: var(--gold-400); }
+
+/* ── Brillo y luz navideña en las ventanas de cristal ───────────── */
+.window::before { box-shadow: inset 0 0 120px rgba(245, 186, 62, 0.07); }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-open { opacity: 1; }
+  .cover-bow { opacity: 0.35; animation: none; }
+  .living-base-wrap { transform: scale(1.045) !important; }
+}
+
+@media (max-width: 767px) {
+  .intro { --ch: min(88dvh, 133.33vw); }
+  .intro-open { font-size: 17px; min-height: 52px; }
+}
+
+/* ── Guirnalda de luces sobre la ventana ─────────────────────────── */
+.stage { position: relative; }
+.garland {
+  position: absolute; z-index: 8; pointer-events: none;
+  left: 50%; width: min(87.5vw, 1388px); height: 30px; transform: translateX(-50%);
+  top: calc(max(10px, calc(27 * var(--u))) - 8px);
+}
+.garland-wire { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; }
+.bulb {
+  position: absolute; width: 9px; height: 12px; margin-left: -4.5px; border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%);
+  box-shadow: 0 0 9px 3px color-mix(in srgb, var(--c) 70%, transparent), 0 0 22px 6px color-mix(in srgb, var(--c) 30%, transparent);
+  animation: bulb-twinkle var(--t, 2.4s) var(--d, 0s) ease-in-out infinite;
+}
+@keyframes bulb-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 45% { opacity: 0.42; transform: scale(0.88); } 70% { opacity: 0.95; } }
+@media (max-width: 599px) { .garland { height: 24px; } .bulb { width: 7px; height: 9px; } .bulb:nth-child(3n+2) { display: none; } }
+
+/* Brillo dorado que respira en el acento de los títulos. */
+.home h1 em, .studio-title em { animation: gold-breathe 4.5s ease-in-out infinite; }
+@keyframes gold-breathe { 0%, 100% { filter: drop-shadow(0 0 4px rgba(245, 186, 62, 0.25)); } 50% { filter: drop-shadow(0 0 16px rgba(245, 186, 62, 0.65)); } }
+@media (max-width: 599px) { .home-br { display: none; } .home h1 { text-wrap: balance; } }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }

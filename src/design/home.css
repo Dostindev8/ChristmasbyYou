@@ -53,8 +53,14 @@
   box-shadow: 0 0 0 1.5px rgba(245, 186, 62, 0.9), 0 0 0 6px rgba(245, 186, 62, 0.12), 0 26px 60px rgba(0, 0, 0, 0.55);
   background: #07142e;
 }
+.home-art { container-type: inline-size; }
 .home-art img:not(.home-logo) { object-fit: cover; }
-.home-logo { position: absolute; z-index: 2; top: 6%; left: 50%; width: 15%; height: auto; transform: translateX(-50%); filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55)); }
+.home-logo { position: absolute; z-index: 2; top: 30%; left: 43.5%; width: 15cqw; height: auto; transform: translateX(-50%); filter: drop-shadow(0 3px 8px rgba(60, 40, 10, 0.45)); }
+.home-card-text { position: absolute; z-index: 2; left: 33.5%; top: 47%; width: 20.5%; margin: 0; text-align: center; font-family: var(--font-display-loaded), var(--font-display); font-style: italic; font-weight: 700; font-size: 5.2cqw; line-height: 1.05; color: #14306a; text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+.home-card-text::first-line { color: #14306a; }
+.home-art-shine { position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(110deg, transparent 40%, rgba(255, 236, 190, 0.28) 50%, transparent 60%) no-repeat; background-size: 280% 100%; animation: art-shine 7s 2s ease-in-out infinite; }
+@keyframes art-shine { 0% { background-position: 150% 0; } 30%, 100% { background-position: -60% 0; } }
+.home-replay { display: flex; justify-content: center; }
 
 .home-how { margin-top: clamp(24px, 3vw, 40px); }
 .home-how h2 {

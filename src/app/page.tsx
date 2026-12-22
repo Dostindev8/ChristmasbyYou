@@ -1,5 +1,10 @@
-﻿import { Home } from "@/components/Home";
+import { Home } from "@/components/Home";
+import { IntroGate } from "@/components/IntroGate";
 
 export default function Page() {
-  return <Home />;
+  return (
+    <IntroGate>
+      <Home />
+    </IntroGate>
+  );
 }

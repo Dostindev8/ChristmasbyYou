@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MessageCircle, Play, SquarePen, Wand2 } from "lucide-react";
 import { AppWindow } from "./AppWindow";
+import { ReplayIntro } from "./IntroGate";
 import { SantaHat } from "./studio/Studio";
 
 const STEPS = [
@@ -19,7 +20,7 @@ export function Home() {
             <h1 id="home-title">
               <SantaHat />
               Comparte la magia
-              <br />
+              <br className="home-br" />
               de la <em>Navidad</em>
             </h1>
             <p className="home-lead">Crea tus cartas navideñas personalizadas y envíalas por WhatsApp en pocos pasos.</p>
@@ -39,9 +40,11 @@ export function Home() {
             </div>
           </div>
           <div className="home-art">
-            <Image src="/scene/scene-letter.jpg" alt="Carta navideña sellada con lazo azul y sello dorado, junto a un farol y adornos" fill priority sizes="(max-width: 899px) 100vw, 640px" quality={80} />
+            <Image src="/scene/home-scene.jpg" alt="Carta crema con lazo rojo junto a un farol encendido, un muñeco de nieve, un regalo y una cabaña iluminada" fill priority sizes="(max-width: 899px) 100vw, 640px" quality={80} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="home-logo" src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} />
+            <p className="home-card-text" aria-hidden>Feliz<br />Navidad</p>
+            <span className="home-art-shine" aria-hidden />
           </div>
         </section>
 
@@ -63,6 +66,7 @@ export function Home() {
               </li>
             ))}
           </ol>
+          <div className="home-replay"><ReplayIntro /></div>
         </section>
       </div>
     </AppWindow>
