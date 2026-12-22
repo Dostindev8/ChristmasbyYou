@@ -3,6 +3,8 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Lock, Save, ShieldCheck, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
 import {
   DEFAULT_TEMPLATE,
   DEFAULT_WRAP,
@@ -11,7 +13,6 @@ import {
   WRAPS,
   clampMessage,
   messageLength,
-  templateText,
   type StudioTemplateId,
   type WrapId,
 } from "@/lib/studio";
@@ -19,11 +20,7 @@ import { LetterPreview } from "./LetterPreview";
 import { SaveModal } from "./SaveModal";
 import { WrapPicker } from "./WrapPicker";
 
-const ASSURANCES: ReadonlyArray<{ Icon: LucideIcon; title: string; text: string }> = [
-  { Icon: Lock, title: "Privacidad", text: "Tu carta no se muestra antes de la fecha que elijas." },
-  { Icon: Users, title: "Tú decides", text: "Hasta 2 cartas por número. El destinatario puede decir ALTO." },
-  { Icon: ShieldCheck, title: "Moderación", text: "Texto filtrado. Fotos apagadas hasta pasar la compuerta de seguridad." },
-];
+const ASSURANCE_ICONS: ReadonlyArray<LucideIcon> = [Lock, Users, ShieldCheck];
 
 export function SantaHat() {
   return (
@@ -80,11 +77,20 @@ export function clearDraft() {
 }
 
 export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId }) {
+  const { locale, t } = useI18n();
+  const templateText = (id: StudioTemplateId) => t.studio.templates[id].text;
   const explicitTemplate = initialTemplate !== undefined;
   const uid = useId();
   const [wrap, setWrap] = useState<WrapId>(DEFAULT_WRAP);
   const [template, setTemplate] = useState<StudioTemplateId>(initialTemplate ?? DEFAULT_TEMPLATE);
   const [message, setMessage] = useState<string>(() => templateText(initialTemplate ?? DEFAULT_TEMPLATE));
+  // Cambio de idioma: si el mensaje sigue siendo el texto original de la plantilla, se traduce con la interfaz.
+  // Si el usuario lo editó, nunca se toca. (Ajuste de estado derivado durante el render.)
+  const [seen, setSeen] = useState({ locale, t });
+  if (seen.locale !== locale) {
+    setSeen({ locale, t });
+    if (message === seen.t.studio.templates[template].text) setMessage(templateText(template));
+  }
   const [mounted, setMounted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pendingTemplate, setPendingTemplate] = useState<StudioTemplateId | null>(null);
@@ -140,7 +146,7 @@ export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId
   const saveButton = (cls: string) => (
     <button type="button" className={`btn btn-save ${cls}`} onClick={save} disabled={empty}>
       <Save size={18} aria-hidden />
-      Guardar en mi Navidad
+      {t.studio.save}
     </button>
   );
 
@@ -150,23 +156,21 @@ export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId
         <div className="studio-left">
           <h1 className="studio-title">
             <SantaHat />
-            Pruébalo <em>ahora</em>
+            {t.studio.titleA} <em>{t.studio.titleEm}</em>
             <Sparkles className="title-spark" size={22} aria-hidden />
           </h1>
-          <p className="studio-lead">
-            Diseña tu carta navideña en tiempo real. Elige un envoltorio, personaliza tu mensaje y prepara una felicitación especial.
-          </p>
+          <p className="studio-lead">{t.studio.lead}</p>
 
           <div className="step">
             <h2 className="step-label" id={`${uid}-wrap`}>
-              <span className="step-n">1</span>Elige tu envoltorio
+              <span className="step-n">1</span>{t.studio.step1}
             </h2>
             <WrapPicker value={wrap} onChange={setWrap} labelledBy={`${uid}-wrap`} />
           </div>
 
           <div className="step">
             <label className="step-label" htmlFor={`${uid}-tpl`}>
-              <span className="step-n">2</span>Selecciona una plantilla
+              <span className="step-n">2</span>{t.studio.step2}
             </label>
             <div className="select-wrap">
               <Users className="select-ico" size={18} aria-hidden />
@@ -175,26 +179,23 @@ export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId
                 value={template}
                 onChange={(e) => chooseTemplate(e.target.value as StudioTemplateId)}
               >
-                {STUDIO_TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
+                {STUDIO_TEMPLATES.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {t.studio.templates[tpl.id].label}
                   </option>
                 ))}
               </select>
               <ChevronDown className="select-chev" size={18} aria-hidden />
             </div>
             {pendingTemplate ? (
-              <div className="tpl-confirm" role="alertdialog" aria-live="assertive" aria-label="Confirmar cambio de plantilla">
-                <p>
-                  Editaste tu mensaje. Si cambias a <strong>{STUDIO_TEMPLATES.find((t) => t.id === pendingTemplate)?.label}</strong> se reemplazará por el texto de
-                  esa plantilla.
-                </p>
+              <div className="tpl-confirm" role="alertdialog" aria-live="assertive" aria-label={t.studio.confirmAria}>
+                <p>{rich(t.studio.confirmText, { name: <strong>{t.studio.templates[pendingTemplate].label}</strong> })}</p>
                 <div className="tpl-confirm-actions">
                   <button type="button" className="btn btn-save" onClick={confirmTemplate}>
-                    Reemplazar mi mensaje
+                    {t.studio.confirmReplace}
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={() => setPendingTemplate(null)}>
-                    Conservar el mío
+                    {t.studio.confirmKeep}
                   </button>
                 </div>
               </div>
@@ -203,7 +204,7 @@ export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId
 
           <div className="step">
             <label className="step-label" htmlFor={`${uid}-msg`}>
-              <span className="step-n">3</span>Personaliza tu mensaje
+              <span className="step-n">3</span>{t.studio.step3}
             </label>
             <div className="msg-field">
               <textarea
@@ -229,21 +230,24 @@ export function Studio({ initialTemplate }: { initialTemplate?: StudioTemplateId
       <section className="assurance" aria-labelledby={`${uid}-calm`}>
         <h2 className="assurance-title" id={`${uid}-calm`}>
           <span aria-hidden className="rule" />
-          <em>Tu Navidad, con tranquilidad</em>
+          <em>{t.studio.assuranceTitle}</em>
           <span aria-hidden className="rule" />
         </h2>
         <ul className="assurance-grid">
-          {ASSURANCES.map(({ Icon, title, text }) => (
-            <li key={title} className="assurance-card">
-              <span className="assurance-ico">
-                <Icon size={26} aria-hidden strokeWidth={1.8} />
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            </li>
-          ))}
+          {t.studio.assurances.map(({ title, text }, i) => {
+            const Icon = ASSURANCE_ICONS[i]!;
+            return (
+              <li key={title} className="assurance-card">
+                <span className="assurance-ico">
+                  <Icon size={26} aria-hidden strokeWidth={1.8} />
+                </span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

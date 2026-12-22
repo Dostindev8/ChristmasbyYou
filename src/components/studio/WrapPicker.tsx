@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useRef, type KeyboardEvent } from "react";
+import { useI18n } from "@/i18n/client";
 import { WRAPS, type WrapId } from "@/lib/studio";
 
 /** Radiogroup navegable con flechas (patrón WAI-ARIA: tabindex itinerante, la selección sigue al foco). */
 export function WrapPicker({ value, onChange, labelledBy }: { value: WrapId; onChange: (id: WrapId) => void; labelledBy: string }) {
+  const { t } = useI18n();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
   function move(to: number) {
@@ -59,7 +61,7 @@ export function WrapPicker({ value, onChange, labelledBy }: { value: WrapId; onC
             <span className="wrap-photo">
               <Image src={w.thumb} alt="" fill sizes="(max-width: 767px) 30vw, 140px" quality={70} />
             </span>
-            <span className="wrap-label">{w.label}</span>
+            <span className="wrap-label">{t.wraps[w.id]}</span>
           </button>
         );
       })}

@@ -1,8 +1,8 @@
-﻿import { chromium } from "@playwright/test";
+import { chromium } from "@playwright/test";
 const [w=1586,h=992,tag="d"] = process.argv.slice(2);
 const out = process.env.TEMP + "\\shots\\";
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-const ctx = await b.newContext({ viewport:{width:+w,height:+h}, hasTouch: +w<600 });
+const ctx = await b.newContext({ viewport:{width:+w,height:+h}, hasTouch: +w<600, locale: process.env.LANG_CODE ?? "es" });
 const p = await ctx.newPage();
 const errs=[]; p.on("console",m=>{if(m.type()==="error")errs.push(m.text())}); p.on("pageerror",e=>errs.push(String(e)));
 await p.goto("http://localhost:3100/",{waitUntil:"domcontentloaded"});

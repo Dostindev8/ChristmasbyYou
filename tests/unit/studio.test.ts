@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { LOCALES } from "@/i18n/config";
+import { MESSAGES } from "@/i18n/messages";
 import {
   MESSAGE_MAX,
   STUDIO_TEMPLATES,
@@ -6,17 +8,20 @@ import {
   cardBoxFor,
   clampMessage,
   messageLength,
-  templateText,
 } from "@/lib/studio";
 
 describe("studio", () => {
   it("la plantilla Familia mide 105 caracteres (el mockup decía 102)", () => {
-    expect(messageLength(templateText("familia"))).toBe(105);
+    expect(messageLength(MESSAGES.es.studio.templates.familia.text)).toBe(105);
   });
 
   it("todas las plantillas caben en el límite", () => {
     expect(STUDIO_TEMPLATES).toHaveLength(5);
-    for (const t of STUDIO_TEMPLATES) expect(messageLength(t.text)).toBeLessThanOrEqual(MESSAGE_MAX);
+    for (const locale of LOCALES) {
+      for (const { id } of STUDIO_TEMPLATES) {
+        expect(messageLength(MESSAGES[locale].studio.templates[id].text), `${locale}/${id}`).toBeLessThanOrEqual(MESSAGE_MAX);
+      }
+    }
   });
 
   it("clampMessage corta en 500 y no parte pares sustitutos", () => {

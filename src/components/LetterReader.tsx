@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Gift, Lock, ShieldAlert } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { rich } from "@/i18n/rich";
 import type { LetterView } from "@/lib/letters";
 import { useContentProtection } from "@/lib/protect";
 import { WRAPS, type WrapId } from "@/lib/studio";
@@ -33,6 +35,7 @@ function parts(ms: number) {
 }
 
 function Sealed({ view }: { view: Extract<Shown, { state: "sealed" }> }) {
+  const { t: tr } = useI18n();
   const router = useRouter();
   // Desfase reloj servidor ↔ cliente: la cuenta atrás sigue el reloj del servidor.
   const [offset] = useState(() => new Date(view.serverNow).getTime() - Date.now());
@@ -63,34 +66,31 @@ function Sealed({ view }: { view: Extract<Shown, { state: "sealed" }> }) {
     <div className="reader-card">
       <Frame wrap={view.wrap}>
         <span className="reader-badge">
-          <Lock size={14} aria-hidden /> Carta sellada
+          <Lock size={14} aria-hidden /> {tr.reader.sealedBadge}
         </span>
       </Frame>
       <h1>
-        Una carta de Navidad te <em>espera</em>
+        {tr.reader.sealedTitleA} <em>{tr.reader.sealedTitleEm}</em>
       </h1>
-      <p className="reader-lead">
-        Está sellada y se abrirá el <strong>{view.label}</strong>. Hasta entonces el servidor no la entrega a nadie.
-      </p>
-      <div className="countdown" role="timer" aria-label="Tiempo restante para abrir la carta">
-        {unit(t.d, "días")}
-        {unit(t.h, "horas")}
-        {unit(t.m, "min")}
-        {unit(t.s, "seg")}
+      <p className="reader-lead">{rich(tr.reader.sealedLead, { label: <strong>{view.label}</strong> })}</p>
+      <div className="countdown" role="timer" aria-label={tr.reader.timerAria}>
+        {unit(t.d, tr.reader.days)}
+        {unit(t.h, tr.reader.hours)}
+        {unit(t.m, tr.reader.minutes)}
+        {unit(t.s, tr.reader.seconds)}
       </div>
-      <p className="reader-note">
-        Si no quieres recibir cartas de ChristmasByou, podrás decir ALTO cuando se abra.
-      </p>
+      <p className="reader-note">{tr.reader.sealedNote}</p>
     </div>
   );
 }
 
 /** La carta abierta: sin selección/arrastre/copia, marca de agua discreta y difuminada si la pestaña se oculta. */
 function ProtectedLetter({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement | null>(null);
   useContentProtection(ref);
   return (
-    <article className="reader-letter protected" ref={ref} aria-label="Tu carta">
+    <article className="reader-letter protected" ref={ref} aria-label={t.reader.letterAria}>
       <span className="watermark" aria-hidden />
       {children}
     </article>
@@ -98,6 +98,7 @@ function ProtectedLetter({ children }: { children: React.ReactNode }) {
 }
 
 function Revealed({ view, token }: { view: Extract<Shown, { state: "revealed" }>; token: string }) {
+  const { t: tr } = useI18n();
   const audio = useAudio();
   const [phase, setPhase] = useState<"cover" | "opening" | "open">("cover");
   const [confirm, setConfirm] = useState<null | "stop" | "report">(null);
@@ -131,14 +132,10 @@ function Revealed({ view, token }: { view: Extract<Shown, { state: "revealed" }>
   if (result) {
     return (
       <div className="reader-card">
-        <h1>{result === "stopped" ? "Listo, no recibirás más cartas" : "Gracias por avisarnos"}</h1>
-        <p className="reader-lead">
-          {result === "stopped"
-            ? "Registramos tu ALTO. Esta carta y las próximas a este número ya no se mostrarán."
-            : "Retuvimos esta carta para revisarla. Ya no se mostrará."}
-        </p>
+        <h1>{result === "stopped" ? tr.reader.stoppedTitle : tr.reader.reportedTitle}</h1>
+        <p className="reader-lead">{result === "stopped" ? tr.reader.stoppedBody : tr.reader.reportedBody}</p>
         <Link className="btn btn-ghost" href="/">
-          Ir al inicio
+          {tr.common.goHomeButton}
         </Link>
       </div>
     );
@@ -151,43 +148,43 @@ function Revealed({ view, token }: { view: Extract<Shown, { state: "revealed" }>
           <Frame wrap={view.wrap} opening={phase === "opening"}>
             <SparkBurst active={phase === "opening"} className="reader-sparks" />
             <span className="reader-badge">
-              <Gift size={14} aria-hidden /> {phase === "opening" ? "Abriendo…" : "Tu carta ya puede abrirse"}
+              <Gift size={14} aria-hidden /> {phase === "opening" ? tr.reader.openingBadge : tr.reader.readyBadge}
             </span>
           </Frame>
           <h1>
-            Tienes una carta de <em>Navidad</em>
+            {tr.reader.readyTitleA} <em>{tr.reader.readyTitleEm}</em>
           </h1>
-          <p className="reader-lead">Alguien pensó en ti. Ábrela cuando estés listo.</p>
+          <p className="reader-lead">{tr.reader.readyLead}</p>
           <button type="button" className="btn btn-save btn-open-letter" onClick={open} disabled={phase === "opening"}>
-            <Gift size={18} aria-hidden /> Abrir Carta
+            <Gift size={18} aria-hidden /> {tr.reader.openButton}
           </button>
         </>
       ) : (
         <>
           <ProtectedLetter>
             <p className="msg">{view.message}</p>
-            <p className="sig">{view.anonymous || !view.signature ? "Con cariño, alguien que te quiere" : `— ${view.signature}`}</p>
+            <p className="sig">{view.anonymous || !view.signature ? tr.reader.anonymousSignature : `— ${view.signature}`}</p>
           </ProtectedLetter>
           <div className="reader-actions">
             {confirm ? (
               <>
                 <span role="alert" style={{ alignSelf: "center" }}>
-                  {confirm === "stop" ? "¿No quieres recibir más cartas?" : "¿Reportar esta carta? Quedará retenida."}
+                  {confirm === "stop" ? tr.reader.confirmStop : tr.reader.confirmReport}
                 </span>
                 <button type="button" className="btn btn-save" disabled={busy} onClick={() => act(confirm)}>
-                  {busy ? "Enviando…" : "Confirmar"}
+                  {busy ? tr.reader.sending : tr.reader.confirm}
                 </button>
                 <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setConfirm(null)}>
-                  Cancelar
+                  {tr.reader.cancel}
                 </button>
               </>
             ) : (
               <>
                 <button type="button" className="btn btn-ghost" onClick={() => setConfirm("stop")}>
-                  ALTO, no quiero recibir más
+                  {tr.reader.stopButton}
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={() => setConfirm("report")}>
-                  <ShieldAlert size={16} aria-hidden /> Reportar
+                  <ShieldAlert size={16} aria-hidden /> {tr.reader.reportButton}
                 </button>
               </>
             )}
@@ -199,26 +196,21 @@ function Revealed({ view, token }: { view: Extract<Shown, { state: "revealed" }>
 }
 
 export function LetterReader({ view, token }: { view: Shown; token: string }) {
+  const { t } = useI18n();
   if (view.state === "sealed") return <Sealed view={view} />;
   if (view.state === "revealed") return <Revealed view={view} token={token} />;
+  const copy =
+    view.state === "held"
+      ? { title: t.reader.heldTitle, body: t.reader.heldBody }
+      : view.state === "expired"
+        ? { title: t.reader.expiredTitle, body: t.reader.expiredBody }
+        : { title: t.reader.optedOutTitle, body: t.reader.optedOutBody };
   return (
     <div className="reader-card">
-      <h1>
-        {view.state === "held"
-          ? "Esta carta está en revisión"
-          : view.state === "expired"
-            ? "Esta carta ya no está disponible"
-            : "Esta persona dejó de recibir cartas"}
-      </h1>
-      <p className="reader-lead">
-        {view.state === "held"
-          ? "La retuvimos para cuidar a quien la recibe. Aparecerá si pasa la revisión."
-          : view.state === "expired"
-            ? "Por privacidad, las cartas se eliminan 30 días después de su entrega."
-            : "Pidió no recibir más cartas de ChristmasByou, y lo respetamos."}
-      </p>
+      <h1>{copy.title}</h1>
+      <p className="reader-lead">{copy.body}</p>
       <Link className="btn btn-ghost" href="/">
-        Ir al inicio
+        {t.common.goHomeButton}
       </Link>
     </div>
   );

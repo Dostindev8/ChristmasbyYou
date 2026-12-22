@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import { AppWindow } from "@/components/AppWindow";
 import { SiteFooter } from "@/components/SiteFooter";
+import { getDictionary, pageTitle } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Reportar — ChristmasByou" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: pageTitle(t.meta.report.title) };
+}
 
-export default function Page() {
+export default async function Page() {
+  const { t } = await getDictionary();
+  const p = t.pages.report;
   return (
     <AppWindow>
       <div className="info-page">
-        <h1>Reportar una carta</h1>
-        <p className="info-lead">
-          Si una carta te lastima, ábrela y usa «Reportar»: queda retenida y no se vuelve a mostrar. También puedes escribirnos desde Contacto.
-          «ALTO» es permanente: dejarás de recibir cartas de ChristmasByou.
-        </p>
+        <h1>{p.title}</h1>
+        <p className="info-lead">{p.lead}</p>
       </div>
       <SiteFooter />
     </AppWindow>

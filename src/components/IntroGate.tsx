@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronRight, Mail, RotateCcw } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { useAudio } from "./AudioProvider";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { SparkBurst } from "./SparkBurst";
 
 /**
@@ -51,6 +53,7 @@ const serverSnapshot = (): Phase => "intro";
 
 /** Botón «Ver intro de nuevo» (se coloca en Inicio). */
 export function ReplayIntro() {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -66,13 +69,14 @@ export function ReplayIntro() {
       }}
     >
       <RotateCcw size={16} aria-hidden />
-      Ver intro de nuevo
+      {t.intro.replay}
     </button>
   );
 }
 
 export function IntroGate({ children }: { children: ReactNode }) {
   const phase = useSyncExternalStore(subscribe, read, serverSnapshot);
+  const { t } = useI18n();
   const audio = useAudio();
   const timer = useRef<number | undefined>(undefined);
   const skipRef = useRef<HTMLButtonElement | null>(null);
@@ -123,9 +127,10 @@ export function IntroGate({ children }: { children: ReactNode }) {
       </div>
 
       {phase !== "done" ? (
-        <div className="intro" data-phase={phase} role="dialog" aria-modal="true" aria-label="Portada de ChristmasByou">
+        <div className="intro" data-phase={phase} role="dialog" aria-modal="true" aria-label={t.intro.aria}>
+          <LanguageSwitcher variant="floating" />
           <button type="button" className="intro-skip" ref={skipRef} onClick={skip}>
-            Saltar
+            {t.intro.skip}
           </button>
           <span className="intro-lantern" aria-hidden />
 
@@ -142,9 +147,9 @@ export function IntroGate({ children }: { children: ReactNode }) {
                   Christmas<em>Byou</em>
                 </p>
                 <p className="cover-tag">
-                  Comparte la magia
+                  {t.hero.lineA}
                   <br />
-                  de la <strong>Navidad</strong>
+                  {t.hero.lineB} <strong>{t.hero.em}</strong>
                 </p>
               </div>
               <span className="cover-sweep" aria-hidden />
@@ -156,7 +161,7 @@ export function IntroGate({ children }: { children: ReactNode }) {
 
             <button type="button" className="intro-open" onClick={open} disabled={phase === "opening"}>
               <Mail size={22} aria-hidden />
-              <span>Abrir Carta</span>
+              <span>{t.intro.open}</span>
               <ChevronRight size={20} aria-hidden />
             </button>
           </div>

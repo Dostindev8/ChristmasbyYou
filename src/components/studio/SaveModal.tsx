@@ -2,21 +2,19 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Send, X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { LOCALE_META, type Locale } from "@/i18n/config";
+import { format } from "@/i18n/format";
+import { rich } from "@/i18n/rich";
 import { normalizeE164 } from "@/lib/e164";
 import { SEND_DATES, type SendDateCode } from "@/lib/limits";
 import { LETTER_TZ, nextRevealAt } from "@/lib/reveal";
 import type { WrapId } from "@/lib/studio";
 
-const DATE_NAMES: Record<SendDateCode, string> = {
-  "dec-24": "24 de diciembre",
-  "dec-25": "25 de diciembre",
-  "dec-31": "31 de diciembre",
-  "jan-6": "6 de enero",
-};
-
-function dateLabel(code: SendDateCode, now: Date): string {
+/** «25 de diciembre de 2026» / «December 25, 2026» / «25. Dezember 2026»… en la zona horaria oficial de entrega. */
+function dateLabel(code: SendDateCode, now: Date, locale: Locale): string {
   const d = nextRevealAt(code, now);
-  return `${DATE_NAMES[code]} de ${new Intl.DateTimeFormat("es-DO", { timeZone: LETTER_TZ, year: "numeric" }).format(d)}`;
+  return new Intl.DateTimeFormat(LOCALE_META[locale].intl, { timeZone: LETTER_TZ, day: "numeric", month: "long", year: "numeric" }).format(d);
 }
 
 type Done = { url: string; label: string; waUrl: string; limitLeft: number };
@@ -34,6 +32,7 @@ export function SaveModal({
   wrap: WrapId;
   message: string;
 }) {
+  const { locale, t } = useI18n();
   const uid = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [senderName, setSenderName] = useState("");
@@ -62,11 +61,11 @@ export function SaveModal({
     if (inFlight.current) return;
     setError(null);
     if (!anonymous && senderName.trim().length === 0) {
-      setError("Escribe tu nombre o marca el envío anónimo.");
+      setError(t.save.errName);
       return;
     }
     if (!normalizeE164(phone).ok) {
-      setError("Revisa el número de WhatsApp: incluye el código de país. Ejemplo: +1 809 555 0100.");
+      setError(t.save.errPhone);
       return;
     }
     inFlight.current = true;
@@ -83,17 +82,18 @@ export function SaveModal({
           phone,
           sendDate,
           acceptTerms: terms,
+          locale,
         }),
       });
       const data = (await res.json()) as Partial<Done> & { error?: string };
       if (!res.ok || !data.url || !data.waUrl) {
-        setError(data.error ?? "No pudimos guardar tu carta. Tu borrador está a salvo: inténtalo de nuevo.");
+        setError(data.error ?? t.save.errGeneric);
         return;
       }
       setDone({ url: data.url, label: data.label ?? "", waUrl: data.waUrl, limitLeft: data.limitLeft ?? 0 });
       onSealed?.();
     } catch {
-      setError("No pudimos conectar. Tu borrador está a salvo: revisa tu conexión e inténtalo de nuevo.");
+      setError(t.save.errNetwork);
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -107,7 +107,7 @@ export function SaveModal({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      setError("No pudimos copiar el enlace. Selecciónalo y cópialo manualmente.");
+      setError(t.save.errCopy);
     }
   }
 
@@ -122,7 +122,7 @@ export function SaveModal({
       }}
     >
       <div className="save-card">
-        <button type="button" className="save-close" onClick={onClose} aria-label="Cerrar">
+        <button type="button" className="save-close" onClick={onClose} aria-label={t.save.closeAria}>
           <X size={20} aria-hidden />
         </button>
 
@@ -131,22 +131,20 @@ export function SaveModal({
             <span className="save-done-ico">
               <Check size={28} aria-hidden />
             </span>
-            <h2 id={`${uid}-title`}>Tu carta está sellada</h2>
-            <p>
-              Se abrirá el <strong>{done.label}</strong>. Hasta entonces nuestro servidor no la entrega a nadie, ni siquiera a quien reciba el enlace.
-            </p>
+            <h2 id={`${uid}-title`}>{t.save.doneTitle}</h2>
+            <p>{rich(t.save.doneBody, { label: <strong>{done.label}</strong> })}</p>
             <label className="save-linklabel" htmlFor={`${uid}-link`}>
-              Enlace de la carta
+              {t.save.linkLabel}
             </label>
             <input id={`${uid}-link`} className="save-link" readOnly value={done.url} onFocus={(e) => e.currentTarget.select()} />
             <div className="save-actions">
               <a className="btn btn-save" href={done.waUrl} target="_blank" rel="noopener noreferrer">
                 <Send size={18} aria-hidden />
-                Enviar por WhatsApp
+                {t.save.sendWhatsApp}
               </a>
               <button type="button" className="btn btn-ghost save-copy" onClick={copy}>
                 <Copy size={16} aria-hidden />
-                {copied ? "¡Enlace copiado!" : "Copiar enlace"}
+                {copied ? t.save.copied : t.save.copy}
               </button>
               <button
                 type="button"
@@ -158,12 +156,10 @@ export function SaveModal({
                   setError(null);
                 }}
               >
-                Sellar otra carta
+                {t.save.another}
               </button>
             </div>
-            <p className="save-fine">
-              Se abre tu WhatsApp con el texto ya escrito y tú decides si lo envías: el mensaje sale de tu teléfono, no es automático ni se programa. Quedan {done.limitLeft} de 2 cartas para este número.
-            </p>
+            <p className="save-fine">{format(t.save.fine, { left: done.limitLeft })}</p>
             {error ? (
               <p className="save-error" role="alert">
                 {error}
@@ -172,11 +168,11 @@ export function SaveModal({
           </div>
         ) : (
           <form onSubmit={submit} noValidate={false}>
-            <h2 id={`${uid}-title`}>Guardar en mi Navidad</h2>
-            <p className="save-lead">Sellamos tu carta y te damos un enlace para enviarlo por WhatsApp.</p>
+            <h2 id={`${uid}-title`}>{t.save.title}</h2>
+            <p className="save-lead">{t.save.lead}</p>
 
             <label className="save-field" htmlFor={`${uid}-name`}>
-              Tu nombre
+              {t.save.nameLabel}
               <input
                 id={`${uid}-name`}
                 type="text"
@@ -186,19 +182,17 @@ export function SaveModal({
                 autoComplete="given-name"
                 disabled={anonymous}
                 required={!anonymous}
-                placeholder={anonymous ? "Carta anónima" : "Ej. Dostin"}
+                placeholder={anonymous ? t.save.anonymousPlaceholder : t.save.namePlaceholder}
               />
             </label>
             <label className="save-check">
               <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-              Firmar como anónimo
+              {t.save.anonymousCheck}
             </label>
-            {anonymous ? (
-              <p className="save-note">Tu nombre no aparecerá en la carta. El WhatsApp con el enlace sale de tu número, así que quien lo reciba puede saber que fuiste tú.</p>
-            ) : null}
+            {anonymous ? <p className="save-note">{t.save.anonymousNote}</p> : null}
 
             <label className="save-field" htmlFor={`${uid}-phone`}>
-              WhatsApp del destinatario
+              {t.save.phoneLabel}
               <input
                 id={`${uid}-phone`}
                 type="tel"
@@ -206,38 +200,41 @@ export function SaveModal({
                 autoComplete="off"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 809 555 0100"
+                placeholder={t.save.phonePlaceholder}
                 required
                 minLength={7}
                 maxLength={24}
               />
-              <small>Con código de país. Hasta 2 cartas por número.</small>
+              <small>{t.save.phoneHint}</small>
             </label>
 
             <label className="save-field" htmlFor={`${uid}-date`}>
-              ¿Cuándo se abre?
+              {t.save.dateLabel}
               <select id={`${uid}-date`} value={sendDate} onChange={(e) => setSendDate(e.target.value as SendDateCode)}>
                 {SEND_DATES.map((code) => (
                   <option key={code} value={code}>
-                    {dateLabel(code, now)}
+                    {dateLabel(code, now, locale)}
                   </option>
                 ))}
               </select>
-              <small>Hora de República Dominicana. Antes de esa fecha la carta permanece sellada.</small>
+              <small>{t.save.dateHint}</small>
             </label>
 
             <label className="save-check">
               <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} required />
               <span>
-                Acepto los{" "}
-                <a href="/terminos" target="_blank" rel="noopener noreferrer">
-                  términos
-                </a>{" "}
-                y la{" "}
-                <a href="/privacidad" target="_blank" rel="noopener noreferrer">
-                  política de privacidad
-                </a>
-                .
+                {rich(t.save.terms, {
+                  terms: (
+                    <a href="/terminos" target="_blank" rel="noopener noreferrer">
+                      {t.save.termsLink}
+                    </a>
+                  ),
+                  privacy: (
+                    <a href="/privacidad" target="_blank" rel="noopener noreferrer">
+                      {t.save.privacyLink}
+                    </a>
+                  ),
+                })}
               </span>
             </label>
 
@@ -249,10 +246,10 @@ export function SaveModal({
 
             <div className="save-actions">
               <button type="submit" className="btn btn-save" disabled={busy || !terms}>
-                {busy ? "Sellando…" : "Sellar mi carta"}
+                {busy ? t.save.busy : t.save.submit}
               </button>
               <button type="button" className="btn btn-ghost" onClick={onClose}>
-                Cancelar
+                {t.save.cancel}
               </button>
             </div>
           </form>
@@ -261,4 +258,3 @@ export function SaveModal({
     </dialog>
   );
 }
-

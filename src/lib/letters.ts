@@ -6,6 +6,9 @@ import type { StoreShape } from "@/db/types";
 import { systemClock, type Clock } from "@/lib/clock";
 import { normalizeE164 } from "@/lib/e164";
 import { secrets } from "@/lib/env";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, type Locale } from "@/i18n/config";
+import { format } from "@/i18n/format";
+import { getMessages } from "@/i18n/messages";
 import { AppError } from "@/lib/errors";
 import { hashSecret } from "@/lib/keys";
 import { SEND_DATES } from "@/lib/limits";
@@ -90,7 +93,7 @@ export type LetterGate = { held: (hash: string) => boolean; optedOut: (phoneHash
  * ÚNICO punto que puede devolver el mensaje. Antes de `reveal_at` (reloj del servidor)
  * el cuerpo ni siquiera se descifra, así que no existe forma de filtrarlo.
  */
-export function inspectLetter(token: string, keyHex: string, clock: Clock, gate: LetterGate): LetterView {
+export function inspectLetter(token: string, keyHex: string, clock: Clock, gate: LetterGate, locale: Locale = DEFAULT_LOCALE): LetterView {
   if (typeof token !== "string" || token.length > 6000) return { state: "invalid" };
   const parts = token.split(".");
   if (parts.length !== 2 || !parts[0] || !parts[1]) return { state: "invalid" };
@@ -116,7 +119,7 @@ export function inspectLetter(token: string, keyHex: string, clock: Clock, gate:
   if (gate.optedOut(meta.p)) return { state: "stopped" };
 
   if (now.getTime() < revealAt.getTime()) {
-    return { state: "sealed", wrap: meta.w, revealAt: revealAt.toISOString(), label: spanishDateLabel(revealAt), serverNow: now.toISOString() };
+    return { state: "sealed", wrap: meta.w, revealAt: revealAt.toISOString(), label: dateLabel(revealAt, locale), serverNow: now.toISOString() };
   }
   const bodyBuf = unseal(bodyPart, keyHex, metaPart);
   if (!bodyBuf) return { state: "invalid" };
@@ -128,8 +131,8 @@ export function inspectLetter(token: string, keyHex: string, clock: Clock, gate:
   }
 }
 
-export function spanishDateLabel(date: Date): string {
-  return new Intl.DateTimeFormat("es-DO", { timeZone: LETTER_TZ, day: "numeric", month: "long", year: "numeric" }).format(date);
+export function dateLabel(date: Date, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(LOCALE_META[locale].intl, { timeZone: LETTER_TZ, day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
 // ───────── Servicio (validación, límites, ALTO, reportes) ─────────
@@ -143,10 +146,12 @@ export const CreateLetterSchema = z
     phone: z.string().min(7).max(24),
     sendDate: z.enum(SEND_DATES),
     acceptTerms: z.literal(true),
+    /** Idioma de la interfaz del remitente: define el texto del WhatsApp y los mensajes de error. */
+    locale: z.enum(LOCALES).optional(),
   })
   .strict();
 
-export type CreatedLetter = { token: string; revealAt: string; label: string; waNumber: string; limitLeft: number };
+export type CreatedLetter = { token: string; revealAt: string; label: string; waNumber: string; limitLeft: number; locale: Locale };
 
 function dbGate(): LetterGate {
   const s = readStore();
@@ -187,28 +192,29 @@ function metaOf(token: string): Meta | null {
   }
 }
 
-export async function createLetter(raw: unknown, clock: Clock = systemClock): Promise<CreatedLetter> {
+export async function createLetter(raw: unknown, clock: Clock = systemClock, fallbackLocale: Locale = DEFAULT_LOCALE): Promise<CreatedLetter> {
   const input = CreateLetterSchema.parse(raw);
+  const locale = input.locale ?? fallbackLocale;
 
   const phone = normalizeE164(input.phone);
-  if (!phone.ok) throw new AppError("bad_request", "Revisa este número: parece incompleto. Ejemplo: +1 809 555 0100.");
+  if (!phone.ok) throw new AppError("bad_request", "invalidPhone");
 
   const message = sanitizeUserText(input.message, 2000);
-  if (messageLength(message) < 1) throw new AppError("bad_request", "Escribe tu mensaje.");
-  if (messageLength(message) > MESSAGE_MAX) throw new AppError("bad_request", `El mensaje admite hasta ${MESSAGE_MAX} caracteres.`);
+  if (messageLength(message) < 1) throw new AppError("bad_request", "writeMessage");
+  if (messageLength(message) > MESSAGE_MAX) throw new AppError("bad_request", "messageTooLong", { max: MESSAGE_MAX });
 
   const signature = input.anonymous ? "" : sanitizeUserText(input.senderName ?? "", SIGNATURE_MAX);
-  if (!input.anonymous && signature.length === 0) throw new AppError("bad_request", "Escribe tu nombre o envía la carta de forma anónima.");
+  if (!input.anonymous && signature.length === 0) throw new AppError("bad_request", "nameOrAnonymous");
 
   // Moderación fail-closed: cualquier duda o error ⇒ no se crea.
   let verdict: ReturnType<typeof moderateText>;
   try {
     verdict = moderateText(`${message} ${signature}`);
   } catch {
-    throw new AppError("unavailable", "No pudimos revisar tu carta ahora. Inténtalo en un momento.");
+    throw new AppError("unavailable", "moderationUnavailable");
   }
   if (verdict.verdict !== "approved") {
-    throw new AppError("unprocessable", "Tu mensaje no cumple las reglas de convivencia. Ajusta el texto e inténtalo de nuevo.");
+    throw new AppError("unprocessable", "notAllowed");
   }
 
   const { phoneSecret } = secrets();
@@ -228,22 +234,23 @@ export async function createLetter(raw: unknown, clock: Clock = systemClock): Pr
     setExpiry(s, `c:${phoneHash}`, retentionEnd(revealAt));
     return n;
   });
-  if (used === -1) throw new AppError("forbidden", "Esa persona eligió no recibir cartas de ChristmasByou.");
+  if (used === -1) throw new AppError("forbidden", "optedOut");
   if (used >= MAX_LETTERS_PER_NUMBER) {
-    throw new AppError("conflict", "Ya hay 2 cartas para este número. Dos sorpresas son suficientes para una sola persona.");
+    throw new AppError("conflict", "limitReached");
   }
 
   return {
     token,
     revealAt: revealAt.toISOString(),
-    label: `${spanishDateLabel(revealAt)}`,
+    label: dateLabel(revealAt, locale),
     waNumber: phone.e164.replace(/^\+/, ""),
     limitLeft: MAX_LETTERS_PER_NUMBER - used - 1,
+    locale,
   };
 }
 
-export function viewLetter(token: string, clock: Clock = systemClock): LetterView {
-  return inspectLetter(token, letterKeyHex(), clock, dbGate());
+export function viewLetter(token: string, clock: Clock = systemClock, locale: Locale = DEFAULT_LOCALE): LetterView {
+  return inspectLetter(token, letterKeyHex(), clock, dbGate(), locale);
 }
 
 /** ALTO: el destinatario deja de recibir. Idempotente y sin revelar si la carta existía. */
@@ -281,8 +288,8 @@ export async function reportLetter(token: string, reason: string): Promise<void>
   });
 }
 
-export function waPrefill(url: string, label: string): string {
-  return `Tienes una carta de Navidad esperándote. Se abre el ${label}: ${url}`;
+export function waPrefill(url: string, label: string, locale: Locale = DEFAULT_LOCALE): string {
+  return format(getMessages(locale).whatsapp.prefill, { label, url });
 }
 
 export { LETTER_TZ, nextRevealAt };

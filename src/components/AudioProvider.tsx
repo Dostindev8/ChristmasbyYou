@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 /**
  * Música ambiental: caja de música sintetizada en el navegador (Web Audio) con una melodía de
@@ -35,6 +36,7 @@ export const useAudio = () => useContext(Ctx);
 type Engine = { ctx: AudioContext; master: GainNode; timer: number; nextTime: number; index: number };
 
 export function AudioProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const engine = useRef<Engine | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -200,8 +202,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         className="audio-toggle"
         onClick={toggle}
         aria-pressed={playing}
-        aria-label={playing ? "Silenciar música" : "Activar música"}
-        title={playing ? "Silenciar música" : "Activar música"}
+        aria-label={playing ? t.audio.mute : t.audio.unmute}
+        title={playing ? t.audio.mute : t.audio.unmute}
       >
         {playing ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
       </button>

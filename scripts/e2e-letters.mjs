@@ -10,7 +10,7 @@ const body=seal(deflateRawSync(Buffer.from(JSON.stringify({m:"Feliz Navidad, de 
 const pastToken=`${meta}.${body}`;
 
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-const ctx = await b.newContext({ viewport:{width:1280,height:800} });
+const ctx = await b.newContext({ viewport:{width:1280,height:800}, locale: "es-DO" });
 const p = await ctx.newPage();
 const errs=[]; p.on("console",m=>{if(m.type()==="error")errs.push(m.text())}); p.on("pageerror",e=>errs.push(String(e)));
 await p.goto("http://localhost:3100/crear",{waitUntil:"networkidle"});

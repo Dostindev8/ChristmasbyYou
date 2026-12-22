@@ -1,0 +1,58 @@
+/* ── Selector de idioma ───────────────────────────────────────────── */
+.lang-switch {
+  position: relative; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0 13px;
+  border: 1px solid rgba(246, 236, 217, 0.28); border-radius: var(--radius-pill);
+  background: rgba(246, 236, 217, 0.08); color: var(--cream-100);
+  font-size: 13.5px; font-weight: 600; letter-spacing: 0.05em;
+  cursor: pointer; transition: background var(--dur-ui), border-color var(--dur-ui);
+}
+.lang-switch:hover { background: rgba(246, 236, 217, 0.15); border-color: var(--gold-400); }
+.lang-switch:focus-within { outline: 3px solid var(--gold-400); outline-offset: 2px; }
+.lang-switch[data-pending] { opacity: 0.7; }
+.lang-switch svg { flex: none; opacity: 0.9; }
+/* El <select> nativo cubre toda la píldora (invisible): conserva el menú del sistema y el teclado. */
+.lang-switch select {
+  position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); margin: 0; padding: 0;
+  opacity: 0; cursor: pointer; font-size: 16px; /* 16 px evita el zoom automático de iOS */
+  color: #0b1a3a; background: #ffffff;
+}
+.lang-switch.is-floating {
+  position: absolute; z-index: 5;
+  top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+  border-color: var(--line-gold); background: rgba(1, 19, 46, 0.72);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.35s ease-out both;
+}
+.lang-switch.is-floating:hover { border-color: var(--gold-400); }
+
+/* En el menú de la ventana: a la derecha en escritorio; junto a la hamburguesa en móvil. */
+.chrome .lang-switch { order: 1; margin-left: 4px; }
+@media (max-width: 1400px) {
+  .chrome .lang-switch { margin-left: auto; }
+  .chrome .nav-toggle { order: 2; margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .lang-switch .lang-code { display: none; }
+  .lang-switch { padding: 0; width: 44px; }
+}
+/* Entre 1401 y 1640 px el menú completo es más ancho en idiomas con palabras largas (de, fr, pt): se compacta. */
+@media (min-width: 1401px) and (max-width: 1640px) {
+  .chrome .nav { gap: 2px; }
+  .chrome .nav a { padding: 0 9px; gap: 5px; font-size: 13.5px; }
+  .window .chrome { gap: 14px; }
+}
+@media (max-width: 400px) {
+  .window .chrome { gap: 8px; padding: 0 10px; }
+  .chrome .brand { gap: 8px; min-height: 44px; }
+  .chrome .lcs-badge.is-compact { width: 46px; height: auto; }
+  .chrome .brand-word b { font-size: 17px; }
+}
+@media (max-width: 340px) {
+  .window .chrome { gap: 6px; padding: 0 8px; }
+  .chrome .brand { gap: 6px; min-height: 44px; }
+  .chrome .lcs-badge.is-compact { width: 38px; }
+  .chrome .brand-word b { font-size: 15px; }
+  .chrome .brand-word small { font-size: 10px; }
+}

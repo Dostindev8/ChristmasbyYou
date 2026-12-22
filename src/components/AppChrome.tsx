@@ -4,18 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Gift, House, Mail, Menu, ShieldCheck, SquarePen, Star, Users, X, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import type { ClientMessages } from "@/i18n/messages";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LcsBadge } from "./LcsBadge";
 
 type NavKey = "home" | "crear" | "plantillas" | "ejemplos" | "nosotros" | "privacidad" | "contacto";
 
-const NAV: ReadonlyArray<{ key: NavKey; href: string; label: string; Icon: LucideIcon }> = [
-  { key: "home", href: "/", label: "Inicio", Icon: House },
-  { key: "crear", href: "/crear", label: "Crea tu Carta", Icon: SquarePen },
-  { key: "plantillas", href: "/plantillas", label: "Plantillas", Icon: Gift },
-  { key: "ejemplos", href: "/ejemplos", label: "Ejemplos", Icon: Star },
-  { key: "nosotros", href: "/nosotros", label: "Nosotros", Icon: Users },
-  { key: "privacidad", href: "/privacidad", label: "Privacidad", Icon: ShieldCheck },
-  { key: "contacto", href: "/contacto", label: "Contacto", Icon: Mail },
+const NAV: ReadonlyArray<{ key: NavKey; href: string; label: keyof Omit<ClientMessages["nav"], "label" | "openMenu" | "closeMenu">; Icon: LucideIcon }> = [
+  { key: "home", href: "/", label: "home", Icon: House },
+  { key: "crear", href: "/crear", label: "create", Icon: SquarePen },
+  { key: "plantillas", href: "/plantillas", label: "templates", Icon: Gift },
+  { key: "ejemplos", href: "/ejemplos", label: "examples", Icon: Star },
+  { key: "nosotros", href: "/nosotros", label: "about", Icon: Users },
+  { key: "privacidad", href: "/privacidad", label: "privacy", Icon: ShieldCheck },
+  { key: "contacto", href: "/contacto", label: "contact", Icon: Mail },
 ];
 
 export function activeNavKey(path: string): NavKey | undefined {
@@ -30,6 +33,7 @@ export function activeNavKey(path: string): NavKey | undefined {
 }
 
 export function AppChrome() {
+  const { t } = useI18n();
   const path = usePathname();
   const current = activeNavKey(path);
   // El menú móvil queda abierto "para esta ruta": al navegar se cierra solo, sin efectos.
@@ -52,7 +56,7 @@ export function AppChrome() {
         <i className="y" />
         <i className="g" />
       </span>
-      <Link href="/" className="brand" aria-label="ChristmasByou by Logic Code Spot, ir al inicio">
+      <Link href="/" className="brand" aria-label={t.common.goHome}>
         <LcsBadge compact />
         <span className="brand-sep" aria-hidden />
         <span className="brand-word">
@@ -67,19 +71,20 @@ export function AppChrome() {
         className="nav-toggle"
         aria-expanded={open}
         aria-controls="nav-main"
-        aria-label={open ? "Cerrar menú" : "Abrir menú"}
+        aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
         onClick={() => setOpenFor(open ? null : path)}
       >
         {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
       </button>
-      <nav id="nav-main" className={`nav${open ? " is-open" : ""}`} aria-label="Principal">
+      <nav id="nav-main" className={`nav${open ? " is-open" : ""}`} aria-label={t.nav.label}>
         {NAV.map(({ key, href, label, Icon }) => (
           <Link key={key} href={href} aria-current={current === key ? "page" : undefined}>
             <Icon size={16} aria-hidden strokeWidth={2} />
-            {label}
+            {t.nav[label]}
           </Link>
         ))}
       </nav>
+      <LanguageSwitcher />
     </header>
   );
 }

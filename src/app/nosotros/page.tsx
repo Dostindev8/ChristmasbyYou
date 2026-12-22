@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
 import { AppWindow } from "@/components/AppWindow";
 import { LcsBadge } from "@/components/LcsBadge";
+import { getDictionary, pageTitle } from "@/i18n/server";
+import { rich } from "@/i18n/rich";
 
-export const metadata: Metadata = {
-  title: "Nosotros — ChristmasByou",
-  description: "ChristmasByou es un proyecto de Logic Code Spot Software Solutions, de Santo Domingo, República Dominicana.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: pageTitle(t.meta.about.title), description: t.meta.about.description };
+}
 
-export default function NosotrosPage() {
+export default async function NosotrosPage() {
+  const { t } = await getDictionary();
+  const p = t.pages.about;
   return (
     <AppWindow>
       <div className="page-sec">
         <LcsBadge />
-        <h1>Nosotros</h1>
-        <p className="page-lead">
-          ChristmasByou es un proyecto de <strong>Logic Code Spot Software Solutions</strong>, un estudio de software de Santo Domingo, República Dominicana.
-        </p>
-        <h2>Qué hacemos</h2>
-        <p>Te ayudamos a escribir una carta navideña, elegirle un envoltorio y fijar el día en que se abre. Después tú la envías desde tu propio WhatsApp.</p>
-        <h2>Qué no hacemos</h2>
+        <h1>{p.title}</h1>
+        <p className="page-lead">{rich(p.lead, { brand: <strong>Logic Code Spot Software Solutions</strong> })}</p>
+        <h2>{p.doTitle}</h2>
+        <p>{p.doBody}</p>
+        <h2>{p.dontTitle}</h2>
         <ul className="plain-list">
-          <li>No enviamos mensajes por ti: el WhatsApp lo envías tú, con un texto ya armado.</li>
-          <li>No mostramos anuncios.</li>
-          <li>No publicamos testimonios ni cifras que no podamos demostrar.</li>
+          {p.dont.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       </div>
     </AppWindow>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CircleCheck, Eye } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { useContentProtection } from "@/lib/protect";
 import { WRAPS, cardBoxFor, messageLength, type WrapDef, type WrapId } from "@/lib/studio";
 
@@ -32,6 +33,7 @@ function SceneLayer({ wrap, active, onLoaded, priority }: { wrap: WrapDef; activ
 }
 
 export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: string }) {
+  const { t: tr } = useI18n();
   const wrap = WRAPS.find((w) => w.id === wrapId)!;
   const frameRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLParagraphElement | null>(null);
@@ -111,7 +113,7 @@ export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: st
     <section className="preview" aria-labelledby="preview-label">
       <h2 className="preview-label" id="preview-label">
         <Eye size={16} aria-hidden />
-        VISTA PREVIA DE TU CARTA
+        {tr.studio.previewTitle}
       </h2>
       <div className="preview-frame protected" ref={frameRef} data-wrap={wrap.id}>
         <span className="watermark" aria-hidden />
@@ -142,11 +144,11 @@ export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: st
           style={{ width: `${box.widthPct}%`, height: `${box.heightPct}%` }}
           data-tier={box.tier}
           role="group"
-          aria-label="Tarjeta con tu mensaje"
+          aria-label={tr.studio.cardAria}
         >
           <div className="msg-body" ref={bodyRef}>
             <p className="msg-text" ref={textRef}>
-              {message.trim().length > 0 ? message : "Escribe tu mensaje y lo verás aquí."}
+              {message.trim().length > 0 ? message : tr.studio.previewEmpty}
             </p>
           </div>
           <svg className="msg-star" viewBox="0 0 24 24" width="14" height="14" aria-hidden>
@@ -156,7 +158,7 @@ export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: st
 
         <p className="preview-status">
           <CircleCheck size={16} aria-hidden />
-          <span>Diseño listo para personalizar</span>
+          <span>{tr.studio.previewStatus}</span>
         </p>
       </div>
     </section>

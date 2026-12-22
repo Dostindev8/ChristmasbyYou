@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { AppWindow } from "@/components/AppWindow";
 import { Studio } from "@/components/studio/Studio";
+import { getDictionary, pageTitle } from "@/i18n/server";
 import { STUDIO_TEMPLATES } from "@/lib/studio";
 
-export const metadata: Metadata = {
-  title: "Crea tu carta — ChristmasByou",
-  description: "Diseña tu carta navideña en tiempo real: elige un envoltorio, una plantilla y personaliza tu mensaje.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: pageTitle(t.meta.create.title), description: t.meta.create.description };
+}
 
 export default async function CrearPage({ searchParams }: { searchParams: Promise<{ plantilla?: string | string[] }> }) {
   const { plantilla } = await searchParams;

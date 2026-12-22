@@ -1,27 +1,26 @@
 import type { Metadata } from "next";
 import { AppWindow } from "@/components/AppWindow";
 import { SiteFooter } from "@/components/SiteFooter";
+import { getDictionary, pageTitle } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Reglas de convivencia — ChristmasByou" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: pageTitle(t.meta.rules.title) };
+}
 
-const RULES = [
-  "Mi mensaje es amable y respetuoso: no incluye insultos, amenazas, acoso, discriminación ni contenido sexual.",
-  "No comparto datos personales, bancarios ni enlaces sospechosos.",
-  "Tengo el consentimiento de la persona para enviarle esta carta por WhatsApp.",
-  "Entiendo que mi mensaje pasa por moderación automática y que, si hay duda, no se sella.",
-  "Aunque elija firmar como anónimo, el WhatsApp con el enlace sale desde mi teléfono, así que el destinatario puede reconocerme.",
-] as const;
-
-export default function Page() {
+export default async function Page() {
+  const { t } = await getDictionary();
+  const p = t.pages.rules;
   return (
     <AppWindow>
       <div className="info-page">
-        <h1>Reglas de convivencia</h1>
+        <h1>{p.title}</h1>
         <ul className="info-list">
-          {RULES.map((r) => (
-            <li key={r}>{r}</li>
+          {p.items.map((item) => (
+            <li key={item}>{item}</li>
           ))}
         </ul>
+        {t.common.legalNote ? <p className="info-note">{t.common.legalNote}</p> : null}
       </div>
       <SiteFooter />
     </AppWindow>

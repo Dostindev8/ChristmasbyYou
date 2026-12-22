@@ -14,8 +14,9 @@
 .studio-title {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.28em;
+  gap: 0.05em 0.28em;
   margin: calc(24 * var(--u)) 0 calc(8 * var(--u));
   font-size: max(36px, calc(52 * var(--u)));
   font-weight: 700;
@@ -371,7 +372,7 @@
   .wrap-tile { aspect-ratio: 1 / 1.15; }
 }
 @media (max-width: 420px) {
-  .studio-title { font-size: 34px; }
+  .studio-title { font-size: clamp(28px, 9.2vw, 34px); }
 }
 
 
@@ -453,5 +454,5 @@
 }
 @media print {
   .protected { display: none !important; }
-  body::after { content: "Las cartas de ChristmasByou no se imprimen."; display: block; padding: 24px; color: #000; }
+  body::after { content: var(--print-msg, ""); display: block; padding: 24px; color: #000; }
 }

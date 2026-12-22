@@ -20,6 +20,16 @@ Sitio: <https://christmasbyyou.vercel.app>
 - Moderación automática con política *fail closed* (ante error o duda, no se sella). Limitación de tasa por IP. CSP, HSTS y cabeceras de seguridad.
 - Disuasión de copia en la carta (sin selección/arrastre/menú contextual, marca de agua, difuminado al ocultar la pestaña, sin impresión). No es una garantía frente a capturas de pantalla.
 
+## Idiomas (i18n)
+
+La interfaz está disponible en **español** (predeterminado), **inglés**, **portugués (BR)**, **francés**, **alemán** e **italiano**. El botón del globo (esquina del menú; en la portada, arriba a la izquierda) cambia el idioma de todo el sitio.
+
+- Orden de detección: `?lang=xx` → cookie `cbu-lang` (funcional, 1 año) → `Accept-Language` → español.
+- Los enlaces de carta incluyen `?lang=xx` (idioma del remitente) para que el destinatario la vea en ese idioma; el WhatsApp prellenado, las fechas y los errores de la API también salen en ese idioma.
+- Los diccionarios viven en `src/i18n/messages/<idioma>.ts` y se tipan contra `es.ts`: una clave que falte en cualquier idioma rompe `tsc` y `tests/unit/i18n.test.ts`.
+- Para añadir un idioma: agregar el código a `LOCALES` y `LOCALE_META` (`src/i18n/config.ts`), crear su diccionario y registrarlo en `messages/index.ts`; ampliar la lista de `src/lib/moderation.ts`.
+- Textos legales (privacidad, términos, reglas): traducción de cortesía; prevalece la versión en español (aviso visible en los demás idiomas).
+- Pruebas: `LANG_CODE=de node scripts/responsive-audit.mjs`, `node scripts/i18n-shots.mjs`, `node scripts/e2e-i18n.mjs` (con el servidor en `:3100`).
 ## Desarrollo
 
 Requisitos: Node 22+ y pnpm 9.

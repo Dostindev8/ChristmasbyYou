@@ -4,19 +4,14 @@ export const MESSAGE_MAX = 500;
 
 export type StudioTemplateId = "familia" | "pareja" | "amistad" | "trabajo" | "secreta";
 
-export const STUDIO_TEMPLATES: ReadonlyArray<{ id: StudioTemplateId; label: string; text: string }> = [
-  { id: "familia", label: "Familia", text: "Gracias por ser mi hogar, estés cerca o lejos. Que esta Navidad te abrace con todo el cariño que mereces." },
-  { id: "pareja", label: "Pareja", text: "Contigo cualquier noche se siente como Nochebuena. Que esta Navidad nos encuentre juntos y enamorados." },
-  { id: "amistad", label: "Amistad", text: "Por las risas, los consejos y las veces que estuviste. Feliz Navidad, qué suerte tenerte." },
-  { id: "trabajo", label: "Trabajo", text: "Gracias por el esfuerzo compartido este año. Que descanses, celebres y empieces el próximo con alegría." },
-  { id: "secreta", label: "Secreta", text: "Alguien pensó en ti esta Navidad y quiso regalarte un momento bonito." },
-];
+/** Ids de plantilla. Etiqueta y texto de cada una viven en `src/i18n/messages/*` (`studio.templates[id]`). */
+export const STUDIO_TEMPLATES: ReadonlyArray<{ id: StudioTemplateId }> = [{ id: "familia" }, { id: "pareja" }, { id: "amistad" }, { id: "trabajo" }, { id: "secreta" }];
 
 export type WrapId = "box" | "bag" | "ornament" | "stocking" | "letter" | "party";
 
+/** El nombre visible de cada envoltorio está en `wraps[id]` de los mensajes (traducido). */
 export type WrapDef = {
   id: WrapId;
-  label: string;
   thumb: string;
   scene: string;
   /** Posición del logo oficial sobre la escena (porcentajes del marco). `null` = insignia de esquina. */
@@ -24,20 +19,16 @@ export type WrapDef = {
 };
 
 export const WRAPS: ReadonlyArray<WrapDef> = [
-  { id: "box", label: "Caja", thumb: "/wraps/box.jpg", scene: "/scene/scene-box.jpg", logo: null },
-  { id: "bag", label: "Bolsa", thumb: "/wraps/bag.jpg", scene: "/scene/scene-bag.jpg", logo: null },
-  { id: "ornament", label: "Adorno", thumb: "/wraps/ornament.jpg", scene: "/scene/scene-ornament.jpg", logo: null },
-  { id: "stocking", label: "Calcetín", thumb: "/wraps/stocking.jpg", scene: "/scene/scene-stocking.jpg", logo: null },
-  { id: "letter", label: "Carta sellada", thumb: "/wraps/letter.jpg", scene: "/scene/scene-letter.jpg", logo: { x: 50, y: 33, w: 17 } },
-  { id: "party", label: "Fiesta", thumb: "/wraps/party.jpg", scene: "/scene/scene-party.jpg", logo: null },
+  { id: "box", thumb: "/wraps/box.jpg", scene: "/scene/scene-box.jpg", logo: null },
+  { id: "bag", thumb: "/wraps/bag.jpg", scene: "/scene/scene-bag.jpg", logo: null },
+  { id: "ornament", thumb: "/wraps/ornament.jpg", scene: "/scene/scene-ornament.jpg", logo: null },
+  { id: "stocking", thumb: "/wraps/stocking.jpg", scene: "/scene/scene-stocking.jpg", logo: null },
+  { id: "letter", thumb: "/wraps/letter.jpg", scene: "/scene/scene-letter.jpg", logo: { x: 50, y: 33, w: 17 } },
+  { id: "party", thumb: "/wraps/party.jpg", scene: "/scene/scene-party.jpg", logo: null },
 ];
 
 export const DEFAULT_WRAP: WrapId = "letter";
 export const DEFAULT_TEMPLATE: StudioTemplateId = "familia";
-
-export function templateText(id: StudioTemplateId): string {
-  return STUDIO_TEMPLATES.find((t) => t.id === id)?.text ?? "";
-}
 
 const segmenter: Intl.Segmenter | null =
   typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("es", { granularity: "grapheme" }) : null;

@@ -17,6 +17,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
     }
     return jsonOk({ ok: true });
   } catch (e) {
-    return jsonErr(e);
+    return jsonErr(e, req);
   }
 }

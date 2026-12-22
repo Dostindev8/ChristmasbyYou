@@ -1,3 +1,7 @@
+import type { Locale } from "@/i18n/config";
+import { format } from "@/i18n/format";
+import { getMessages, type Messages } from "@/i18n/messages";
+
 export type ApiErrorCode =
   | "bad_request"
   | "unauthorized"
@@ -27,10 +31,18 @@ export const HTTP_STATUS: Record<ApiErrorCode, number> = {
   unavailable: 503,
 };
 
+/** Claves traducibles de `messages.errors` (ver src/i18n/messages). */
+export type ErrorKey = keyof Messages["errors"];
+
+/**
+ * `publicMessage` es una clave de `messages.errors` (se traduce al idioma de la petición) o, en el código
+ * heredado, un texto ya redactado que se devuelve tal cual.
+ */
 export class AppError extends Error {
   constructor(
     public readonly code: ApiErrorCode,
-    public readonly publicMessage: string,
+    public readonly publicMessage: ErrorKey | (string & {}),
+    public readonly vars?: Record<string, string | number>,
   ) {
     super(publicMessage);
     this.name = "AppError";
@@ -38,6 +50,13 @@ export class AppError extends Error {
 
   status(): number {
     return HTTP_STATUS[this.code];
+  }
+
+  /** Mensaje listo para mostrar en el idioma indicado. */
+  messageFor(locale: Locale): string {
+    const table = getMessages(locale).errors as Record<string, string>;
+    const template = table[this.publicMessage];
+    return template ? format(template, this.vars ?? {}) : this.publicMessage;
   }
 }
 
