@@ -7,8 +7,8 @@ const p = await ctx.newPage();
 const errs=[]; p.on("console",m=>{if(m.type()==="error")errs.push(m.text())}); p.on("pageerror",e=>errs.push(String(e)));
 await p.goto("http://localhost:3100/",{waitUntil:"domcontentloaded"});
 const t0=Date.now();
-for (const t of [400,1400,2600,3300,4200]) { await p.waitForTimeout(Math.max(0,t-(Date.now()-t0))); await p.screenshot({path:`${out}i-${tag}-${t}.png`}); }
-await p.waitForTimeout(1200);
+for (const t of [300,1200,2200,3200,3900,4800]) { await p.waitForTimeout(Math.max(0,t-(Date.now()-t0))); await p.screenshot({path:`${out}i-${tag}-${t}.png`}); }
+await p.waitForTimeout(800);
 await p.getByRole("button",{name:/Abrir Carta/}).click();
 const t1=Date.now();
 for (const t of [500,1000,1500,2000,2500,3300]) { await p.waitForTimeout(Math.max(0,t-(Date.now()-t1))); await p.screenshot({path:`${out}o-${tag}-${t}.png`}); }

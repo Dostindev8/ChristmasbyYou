@@ -9,15 +9,17 @@ const meta=seal(Buffer.from(JSON.stringify({v:1,w:"letter",r:new Date(Date.now()
 const body=seal(deflateRawSync(Buffer.from(JSON.stringify({m:"Feliz Navidad, de corazón. Gracias por todo.",s:"Dostin",a:false}))),meta);
 const pastToken=`${meta}.${body}`;
 
+const last4 = String(Math.floor(1000 + Math.random() * 9000)); // número nuevo en cada corrida (tope de 2 cartas por número)
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const ctx = await b.newContext({ viewport:{width:1280,height:800}, locale: "es-DO" });
 const p = await ctx.newPage();
 const errs=[]; p.on("console",m=>{if(m.type()==="error")errs.push(m.text())}); p.on("pageerror",e=>errs.push(String(e)));
 await p.goto("http://localhost:3100/crear",{waitUntil:"networkidle"});
+await p.locator("textarea").fill("UNICO-4471 mensaje privado de prueba");
 await p.getByRole("button",{name:/Guardar en mi Navidad/}).first().click();
 await p.waitForSelector("dialog[open]");
 await p.getByLabel("Tu nombre").fill("Dostin");
-await p.getByLabel(/WhatsApp del destinatario/).fill("+1 809 555 0123");
+await p.getByLabel(/WhatsApp del destinatario/).fill(`+1 809 555 ${last4}`);
 await p.getByRole("checkbox",{name:/Acepto/}).check();
 await p.screenshot({path:process.env.TEMP+"\\shots\\modal.png"});
 await p.getByRole("button",{name:"Sellar mi carta"}).click();
@@ -29,12 +31,12 @@ console.log("wa:",wa.slice(0,80));
 await p.screenshot({path:process.env.TEMP+"\\shots\\done.png"});
 // Página sellada
 const html = await (await ctx.request.get(url)).text();
-console.log("sealed leaks message?", html.includes("Gracias por ser mi hogar"), "noindex:", /noindex/.test(html));
+console.log("sealed leaks message?", html.includes("UNICO-4471"), "noindex:", /noindex/.test(html));
 await p.goto(url,{waitUntil:"networkidle"}); await p.waitForTimeout(800);
 console.log("countdown:", (await p.locator(".countdown").innerText()).replace(/\s+/g," "));
 await p.screenshot({path:process.env.TEMP+"\\shots\\sealed.png"});
 // Tercera y cuarta carta mismo número
-for (let i=0;i<2;i++){ const r=await ctx.request.post("http://localhost:3100/api/cartas",{data:{wrap:"box",message:"hola",senderName:"A",anonymous:false,phone:"+18095550123",sendDate:"dec-25",acceptTerms:true}}); console.log("extra",i,r.status(),(await r.json()).code ?? "ok"); }
+for (let i=0;i<2;i++){ const r=await ctx.request.post("http://localhost:3100/api/cartas",{data:{wrap:"box",message:"hola",senderName:"A",anonymous:false,phone:`+1809555${last4}`,sendDate:"dec-25",acceptTerms:true}}); console.log("extra",i,r.status(),(await r.json()).code ?? "ok"); }
 // Página abierta (token con fecha pasada)
 await p.goto(`http://localhost:3100/c/${pastToken}`,{waitUntil:"networkidle"});
 await p.screenshot({path:process.env.TEMP+"\\shots\\cover.png"});

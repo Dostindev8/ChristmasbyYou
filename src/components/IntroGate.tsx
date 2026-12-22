@@ -84,7 +84,7 @@ export function IntroGate({ children }: { children: ReactNode }) {
   // El fondo vivo reacciona a la fase (desenfoque → nítido, nieve) y se bloquea el scroll bajo la portada.
   useEffect(() => {
     const el = document.documentElement;
-    if (phase === "intro") el.dataset.intro = "1";
+    if (phase === "intro") el.dataset.intro = "0"; // en espera: fondo oscuro y desenfocado hasta que todo cargue
     else if (phase === "opening") el.dataset.intro = "2";
     else delete el.dataset.intro;
     return () => {
@@ -93,6 +93,35 @@ export function IntroGate({ children }: { children: ReactNode }) {
   }, [phase]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // La secuencia solo arranca cuando el fondo, la carta y la tipografía están listos: así la carta nunca aparece
+  // antes que el fondo (ni con conexiones lentas). Tope de 3.5 s para no dejar al visitante esperando.
+  useEffect(() => {
+    if (phase !== "intro") return;
+    let cancelled = false;
+    const start = () => {
+      if (cancelled) return;
+      cancelled = true;
+      document.querySelector(".intro")?.setAttribute("data-ready", "1");
+      document.documentElement.dataset.intro = "1";
+    };
+    const loaded = (img: HTMLImageElement | null) =>
+      !img || (img.complete && img.naturalWidth > 0)
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          });
+    const cover = document.querySelector<HTMLImageElement>(".intro .cover-img");
+    const scene = document.querySelector<HTMLImageElement>(".living-base");
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    void Promise.all([loaded(cover), loaded(scene), fonts]).then(() => requestAnimationFrame(start));
+    const cap = window.setTimeout(start, 3500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(cap);
+    };
+  }, [phase]);
 
   const skip = useCallback(() => {
     window.clearTimeout(timer.current);
