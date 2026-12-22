@@ -41,8 +41,7 @@ export function Home() {
           </div>
           <div className="home-art">
             <Image src="/scene/home-scene.jpg" alt="Carta crema con lazo rojo junto a un farol encendido, un muñeco de nieve, un regalo y una cabaña iluminada" fill priority sizes="(max-width: 899px) 100vw, 640px" quality={80} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="home-logo" src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} />
+            <Image className="home-logo" src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} sizes="(max-width: 767px) 25vw, 130px" quality={75} />
             <p className="home-card-text" aria-hidden>Feliz<br />Navidad</p>
             <span className="home-art-shine" aria-hidden />
           </div>

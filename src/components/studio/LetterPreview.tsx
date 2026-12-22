@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CircleCheck, Eye } from "lucide-react";
+import { useContentProtection } from "@/lib/protect";
 import { WRAPS, cardBoxFor, messageLength, type WrapDef, type WrapId } from "@/lib/studio";
 
 const FADE_MS = 350;
@@ -35,6 +36,7 @@ export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: st
   const frameRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLParagraphElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  useContentProtection(frameRef);
 
   // Capas montadas durante la transición: la anterior queda debajo hasta que la nueva carga y se funde.
   const [layers, setLayers] = useState<WrapId[]>([wrapId]);
@@ -111,24 +113,27 @@ export function LetterPreview({ wrapId, message }: { wrapId: WrapId; message: st
         <Eye size={16} aria-hidden />
         VISTA PREVIA DE TU CARTA
       </h2>
-      <div className="preview-frame" ref={frameRef} data-wrap={wrap.id}>
+      <div className="preview-frame protected" ref={frameRef} data-wrap={wrap.id}>
+        <span className="watermark" aria-hidden />
         <div className="scene-stack">
           {layers.map((id) => {
             const w = WRAPS.find((x) => x.id === id)!;
             const isCurrent = id === current;
-            return <SceneLayer key={id} wrap={w} active={isCurrent ? currentLoaded : true} onLoaded={markLoaded} priority={id === "letter"} />;
+            // Con una sola capa no hay nada que fundir: visible desde el HTML del servidor (mejora el LCP).
+            return <SceneLayer key={id} wrap={w} active={layers.length === 1 ? true : isCurrent ? currentLoaded : true} onLoaded={markLoaded} priority={id === "letter"} />;
           })}
         </div>
         <span key={flashKey} className={`scene-flash${flashKey > 0 ? " is-on" : ""}`} aria-hidden />
 
         {/* Logo oficial real (nunca generado por IA): sobre el sobre en la carta sellada, en la esquina en los demás. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           className={`preview-logo${logo ? "" : " is-corner"}`}
           src="/brand/lcs-badge.png"
           alt="Logic Code Spot Software Solutions"
           width={342}
           height={292}
+          sizes="(max-width: 767px) 20vw, 130px"
+          quality={75}
           style={logo ? { left: `${logo.x}%`, top: `${logo.y}%`, width: `${logo.w}%` } : undefined}
         />
 

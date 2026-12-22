@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Send, X } from "lucide-react";
+import { normalizeE164 } from "@/lib/e164";
 import { SEND_DATES, type SendDateCode } from "@/lib/limits";
 import { LETTER_TZ, nextRevealAt } from "@/lib/reveal";
 import type { WrapId } from "@/lib/studio";
@@ -23,11 +24,13 @@ type Done = { url: string; label: string; waUrl: string; limitLeft: number };
 export function SaveModal({
   open,
   onClose,
+  onSealed,
   wrap,
   message,
 }: {
   open: boolean;
   onClose: () => void;
+  onSealed?: () => void;
   wrap: WrapId;
   message: string;
 }) {
@@ -39,6 +42,7 @@ export function SaveModal({
   const [sendDate, setSendDate] = useState<SendDateCode>("dec-25");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [copied, setCopied] = useState(false);
@@ -54,8 +58,18 @@ export function SaveModal({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    // Ref síncrona: dos envíos en el mismo instante no pueden pasar antes de que React repinte.
+    if (inFlight.current) return;
     setError(null);
+    if (!anonymous && senderName.trim().length === 0) {
+      setError("Escribe tu nombre o marca el envío anónimo.");
+      return;
+    }
+    if (!normalizeE164(phone).ok) {
+      setError("Revisa el número de WhatsApp: incluye el código de país. Ejemplo: +1 809 555 0100.");
+      return;
+    }
+    inFlight.current = true;
     setBusy(true);
     try {
       const res = await fetch("/api/cartas", {
@@ -77,9 +91,11 @@ export function SaveModal({
         return;
       }
       setDone({ url: data.url, label: data.label ?? "", waUrl: data.waUrl, limitLeft: data.limitLeft ?? 0 });
+      onSealed?.();
     } catch {
       setError("No pudimos conectar. Tu borrador está a salvo: revisa tu conexión e inténtalo de nuevo.");
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -117,7 +133,7 @@ export function SaveModal({
             </span>
             <h2 id={`${uid}-title`}>Tu carta está sellada</h2>
             <p>
-              Se abrirá el <strong>{done.label}</strong>. Hasta entonces nadie puede leerla, ni siquiera quien reciba el enlace.
+              Se abrirá el <strong>{done.label}</strong>. Hasta entonces nuestro servidor no la entrega a nadie, ni siquiera a quien reciba el enlace.
             </p>
             <label className="save-linklabel" htmlFor={`${uid}-link`}>
               Enlace de la carta
@@ -146,7 +162,7 @@ export function SaveModal({
               </button>
             </div>
             <p className="save-fine">
-              Se abre WhatsApp con el texto ya escrito; tú decides si lo envías. Quedan {done.limitLeft} de 2 cartas para este número.
+              Se abre tu WhatsApp con el texto ya escrito y tú decides si lo envías: el mensaje sale de tu teléfono, no es automático ni se programa. Quedan {done.limitLeft} de 2 cartas para este número.
             </p>
             {error ? (
               <p className="save-error" role="alert">
@@ -175,8 +191,11 @@ export function SaveModal({
             </label>
             <label className="save-check">
               <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-              Enviar de forma anónima
+              Firmar como anónimo
             </label>
+            {anonymous ? (
+              <p className="save-note">Tu nombre no aparecerá en la carta. El WhatsApp con el enlace sale de tu número, así que quien lo reciba puede saber que fuiste tú.</p>
+            ) : null}
 
             <label className="save-field" htmlFor={`${uid}-phone`}>
               WhatsApp del destinatario

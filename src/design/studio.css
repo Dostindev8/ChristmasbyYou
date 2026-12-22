@@ -434,3 +434,24 @@
   .save-card { padding: 22px 18px 18px; }
   .save-actions .btn-save { width: 100%; }
 }
+
+/* ── Confirmación al cambiar de plantilla con el mensaje editado ── */
+.tpl-confirm { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line-gold); border-radius: var(--radius-card); background: rgba(2, 23, 56, 0.72); }
+.tpl-confirm p { margin: 0 0 12px; color: var(--cream-100); font-size: 15px; }
+.tpl-confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.save-note { margin: -4px 0 12px; font-size: 13px; line-height: 1.45; color: var(--cream-muted); }
+
+/* ── Disuasión de copia en la carta y la vista previa (no es una garantía) ── */
+.protected { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: filter 0.25s ease; }
+.protected img { -webkit-user-drag: none; user-drag: none; }
+.protected.is-tab-hidden { filter: blur(22px); }
+.protected { position: relative; }
+.watermark {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0.07; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='120'><text x='10' y='70' font-family='Georgia,serif' font-size='18' fill='white' transform='rotate(-24 110 60)'>ChristmasByou</text></svg>");
+  background-size: 220px 120px;
+}
+@media print {
+  .protected { display: none !important; }
+  body::after { content: "Las cartas de ChristmasByou no se imprimen."; display: block; padding: 24px; color: #000; }
+}

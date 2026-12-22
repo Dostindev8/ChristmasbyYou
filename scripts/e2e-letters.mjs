@@ -1,11 +1,11 @@
-﻿import { chromium } from "@playwright/test";
+import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createCipheriv, randomBytes } from "node:crypto";
 import { deflateRawSync } from "node:zlib";
 const env = Object.fromEntries(readFileSync(".env.local","utf8").trim().split(/\r?\n/).map(l=>l.split(/=(.*)/s).slice(0,2)));
 const key = env.MESSAGE_ENCRYPTION_KEY;
 const seal=(plain,aad)=>{const iv=randomBytes(12);const c=createCipheriv("aes-256-gcm",Buffer.from(key,"hex"),iv);c.setAAD(Buffer.from(aad));const ct=Buffer.concat([c.update(plain),c.final()]);return Buffer.concat([iv,c.getAuthTag(),ct]).toString("base64url")};
-const meta=seal(Buffer.from(JSON.stringify({v:1,w:"letter",r:"2026-12-01T04:00:00.000Z",c:"2026-11-20T00:00:00.000Z",p:"x"+Date.now()})),"meta");
+const meta=seal(Buffer.from(JSON.stringify({v:1,w:"letter",r:new Date(Date.now()-2*864e5).toISOString(),c:new Date(Date.now()-9*864e5).toISOString(),p:"x"+Date.now()})),"meta");
 const body=seal(deflateRawSync(Buffer.from(JSON.stringify({m:"Feliz Navidad, de corazón. Gracias por todo.",s:"Dostin",a:false}))),meta);
 const pastToken=`${meta}.${body}`;
 

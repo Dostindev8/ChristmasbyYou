@@ -67,7 +67,7 @@ export default function Abrir({ params }: { params: Promise<{ token: string }> }
         }}>Reportar</button>
         <button className="btn btn-ghost" type="button" onClick={async () => {
           await fetch(`/api/gifts/${token}/opt-out`, { method: "POST" });
-          setOk("No recibirás más mensajes de Aguinaldo.");
+          setOk("No recibirás más mensajes de ChristmasByou.");
         }}>No recibir más mensajes</button>
       </div>
     </AppWindow>

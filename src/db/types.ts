@@ -75,6 +75,8 @@ export type StoreShape = {
   /** Cartas detenidas con ALTO o retenidas por un reporte (hash del token). */
   letterHolds: string[];
   letterReports: { id: string; reason: string; createdAt: string }[];
+  /** Caducidad (ISO) de cada dato de carta: `c:<huella>` cupo, `h:<hash>` retención, `r:<id>` reporte. */
+  letterExp: Record<string, string>;
 };
 
 export const emptyStore = (): StoreShape => ({
@@ -88,5 +90,6 @@ export const emptyStore = (): StoreShape => ({
   letterCounts: {},
   letterHolds: [],
   letterReports: [],
+  letterExp: {},
 });
 

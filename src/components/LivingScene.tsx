@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { getImageProps } from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Fondo vivo persistente (vive en el layout y no se remonta al cambiar de ruta).
@@ -45,12 +46,29 @@ function sprite(size: number, alpha: number, blur: number): HTMLCanvasElement {
   return c;
 }
 
+const common = { alt: "", sizes: "100vw", quality: 70 } as const;
+const bgDesktop = getImageProps({ ...common, src: "/scene/bg-desktop.jpg", width: 1280, height: 720 }).props;
+const bgMobile = getImageProps({ ...common, src: "/scene/bg-mobile.jpg", width: 720, height: 1280 }).props;
+
 export function LivingScene() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const baseRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  // La animación arranca cuando el navegador está libre (tras hidratar y pintar): protege el LCP y el TBT.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setReady(true), { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(() => setReady(true), 600);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     const root = rootRef.current;
     const base = baseRef.current;
     const canvas = canvasRef.current;
@@ -226,14 +244,15 @@ export function LivingScene() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [ready]);
 
   return (
     <div className="living-scene" ref={rootRef} aria-hidden>
       <div className="living-base-wrap" ref={baseRef}>
         <picture>
-          <source media="(max-width: 767px)" srcSet="/scene/bg-mobile.jpg" />
-          <img className="living-base" src="/scene/bg-desktop.jpg" alt="" width={1280} height={720} fetchPriority="high" decoding="async" />
+          <source media="(max-width: 767px)" srcSet={bgMobile.srcSet} sizes="100vw" />
+          {/* getImageProps entrega AVIF/WebP responsivo vía el optimizador y conserva la dirección de arte móvil/escritorio. */}
+          <img {...bgDesktop} className="living-base" alt="" loading="eager" fetchPriority="high" decoding="async" />
         </picture>
       </div>
       <canvas className="living-snow" ref={canvasRef} />

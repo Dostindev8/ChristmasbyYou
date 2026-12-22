@@ -1,8 +1,8 @@
 {
-  "name": "aguinaldo",
+  "name": "christmasbyou",
   "version": "0.1.0",
   "private": true,
-  "description": "Aguinaldo — Navidad Virtual por WhatsApp. Hecho por Logic Code Spot.",
+  "description": "ChristmasByou — cartas navideñas selladas para compartir por WhatsApp. Hecho por Logic Code Spot.",
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "next dev",

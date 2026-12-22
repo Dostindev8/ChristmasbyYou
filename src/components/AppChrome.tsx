@@ -52,7 +52,7 @@ export function AppChrome() {
         <i className="y" />
         <i className="g" />
       </span>
-      <Link href="/" className="brand" aria-label="ChristmasByou, ir al inicio">
+      <Link href="/" className="brand" aria-label="ChristmasByou by Logic Code Spot, ir al inicio">
         <LcsBadge compact />
         <span className="brand-sep" aria-hidden />
         <span className="brand-word">

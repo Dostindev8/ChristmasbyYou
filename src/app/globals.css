@@ -2,6 +2,7 @@
 @import "../design/studio.css";
 @import "../design/home.css";
 @import "../design/intro.css";
+@import "../design/footer.css";
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100dvh; }

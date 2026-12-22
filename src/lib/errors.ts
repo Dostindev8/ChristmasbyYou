@@ -47,7 +47,7 @@ export const PUBLIC_ERRORS = {
   contactLimit: "Ya tienes 2 regalos para {nombre}. Dos sorpresas son suficiente para una sola persona.",
   treeFull: "Tu Navidad ya recibió todos los regalos que caben bajo el árbol. ¡Feliz Navidad!",
   invalidPhone: "Revisa este número: parece incompleto. Ejemplo: +1 809 555 0100.",
-  optedOut: "{nombre} eligió no recibir mensajes de Aguinaldo. Su regalo queda guardado para entregar de otra forma.",
+  optedOut: "{nombre} eligió no recibir mensajes de ChristmasByou. Su regalo queda guardado para entregar de otra forma.",
   wrapFailed: "No pudimos envolver tu regalo. Tu borrador está a salvo: inténtalo de nuevo.",
   held: "Este regalo está siendo revisado para cuidar a esta persona. Aparecerá cuando termine.",
   windowClosed: "La ventana para editar ya se cerró.",

@@ -15,7 +15,7 @@ export class WaMeManualChannel implements DeliveryChannel {
   id = "wame" as const;
   prepare(payload: DeliveryPayload) {
     const digits = payload.toE164.replace("+", "");
-    const prefilled = `${payload.recipientName}, tienes un regalo navideño de ${payload.senderLabel}. Se abre el ${payload.dateLabel}. Ábrelo aquí: ${payload.openUrl} — Aguinaldo, hecho por Logic Code Spot. Si no deseas recibir mensajes, responde ALTO.`;
+    const prefilled = `${payload.recipientName}, tienes un regalo navideño de ${payload.senderLabel}. Se abre el ${payload.dateLabel}. Ábrelo aquí: ${payload.openUrl} — ChristmasByou, hecho por Logic Code Spot. Si no deseas recibir mensajes, responde ALTO.`;
     const href = `https://wa.me/${digits}?text=${encodeURIComponent(prefilled)}`;
     return { kind: "manual_wame" as const, href, prefilled };
   }
@@ -24,7 +24,7 @@ export class WaMeManualChannel implements DeliveryChannel {
 export class LinkOnlyChannel implements DeliveryChannel {
   id = "link" as const;
   prepare(payload: DeliveryPayload) {
-    const prefilled = `Tu carta de Aguinaldo: ${payload.openUrl}`;
+    const prefilled = `Tu carta de ChristmasByou: ${payload.openUrl}`;
     return { kind: "link" as const, href: payload.openUrl, prefilled };
   }
 }

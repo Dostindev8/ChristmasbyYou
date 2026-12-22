@@ -28,6 +28,14 @@ describe("studio", () => {
     expect(clampMessage("hola")).toBe("hola");
   });
 
+  it("el contador cuenta lo que ve el usuario: banderas, emojis compuestos y acentos", () => {
+    expect(messageLength("🇩🇴")).toBe(1);
+    expect(messageLength("👨‍👩‍👧")).toBe(1);
+    expect(messageLength("e\u0301")).toBe(1); // «é» descompuesta
+    expect(messageLength("Navidad ¡Feliz! ñandú")).toBe(21);
+    expect(messageLength(clampMessage("🇩🇴".repeat(700)))).toBe(MESSAGE_MAX);
+  });
+
   it("el tamaño de tarjeta crece con el mensaje y cubre 0..500", () => {
     const widths = [0, 130, 131, 240, 241, 360, 361, 500].map((n) => cardBoxFor(n).widthPct);
     for (let i = 1; i < widths.length; i++) expect(widths[i]!).toBeGreaterThanOrEqual(widths[i - 1]!);

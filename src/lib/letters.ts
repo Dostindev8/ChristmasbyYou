@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { z } from "zod";
 import { mutateStore, readStore } from "@/db/store";
+import type { StoreShape } from "@/db/types";
 import { systemClock, type Clock } from "@/lib/clock";
 import { normalizeE164 } from "@/lib/e164";
 import { secrets } from "@/lib/env";
@@ -14,6 +15,10 @@ import { LETTER_TZ, nextRevealAt } from "@/lib/reveal";
 import { MESSAGE_MAX, WRAPS, messageLength, type WrapId } from "@/lib/studio";
 
 export const MAX_LETTERS_PER_NUMBER = 2;
+/** Días que se conservan los datos tras la entrega (fecha de apertura). Debe coincidir con la política de privacidad. */
+export const RETENTION_DAYS = 30;
+const RETENTION_MS = RETENTION_DAYS * 86_400_000;
+const retentionEnd = (revealAt: Date) => new Date(revealAt.getTime() + RETENTION_MS);
 export const SIGNATURE_MAX = 40;
 const WRAP_IDS = WRAPS.map((w) => w.id) as [WrapId, ...WrapId[]];
 
@@ -76,6 +81,7 @@ export type LetterView =
   | { state: "sealed"; wrap: WrapId; revealAt: string; label: string; serverNow: string }
   | { state: "held" }
   | { state: "stopped" }
+  | { state: "expired" }
   | { state: "revealed"; wrap: WrapId; revealAt: string; message: string; signature: string; anonymous: boolean };
 
 export type LetterGate = { held: (hash: string) => boolean; optedOut: (phoneHash: string) => boolean };
@@ -101,11 +107,14 @@ export function inspectLetter(token: string, keyHex: string, clock: Clock, gate:
   const revealAt = new Date(meta.r);
   if (Number.isNaN(revealAt.getTime())) return { state: "invalid" };
 
+  const now = clock.now();
+  // Retención: pasados RETENTION_DAYS desde la apertura la carta deja de entregarse (ni se descifra).
+  if (now.getTime() >= retentionEnd(revealAt).getTime()) return { state: "expired" };
+
   // Fail closed: reportada o detenida ⇒ nunca se muestra.
   if (gate.held(tokenHash(token))) return { state: "held" };
   if (gate.optedOut(meta.p)) return { state: "stopped" };
 
-  const now = clock.now();
   if (now.getTime() < revealAt.getTime()) {
     return { state: "sealed", wrap: meta.w, revealAt: revealAt.toISOString(), label: spanishDateLabel(revealAt), serverNow: now.toISOString() };
   }
@@ -146,6 +155,38 @@ function dbGate(): LetterGate {
   return { held: (h) => holds.has(h), optedOut: (p) => stops.has(p) };
 }
 
+/** Guarda la caducidad más lejana de una clave (varias cartas al mismo número comparten cupo). */
+function setExpiry(s: StoreShape, key: string, at: Date) {
+  const prev = s.letterExp[key] ? new Date(s.letterExp[key]!).getTime() : 0;
+  if (at.getTime() > prev) s.letterExp[key] = at.toISOString();
+}
+
+/** Elimina los datos de carta cuya retención venció. Devuelve cuántos registros borró. */
+export function purgeExpired(s: StoreShape, nowMs: number): number {
+  let removed = 0;
+  for (const [key, iso] of Object.entries(s.letterExp)) {
+    if (new Date(iso).getTime() > nowMs) continue;
+    const id = key.slice(2);
+    if (key.startsWith("c:")) delete s.letterCounts[id];
+    else if (key.startsWith("h:")) s.letterHolds = s.letterHolds.filter((h) => h !== id);
+    else if (key.startsWith("r:")) s.letterReports = s.letterReports.filter((r) => r.id !== id);
+    delete s.letterExp[key];
+    removed += 1;
+  }
+  return removed;
+}
+
+function metaOf(token: string): Meta | null {
+  const first = token.split(".")[0];
+  const buf = first ? unseal(first, letterKeyHex(), "meta") : null;
+  if (!buf) return null;
+  try {
+    return JSON.parse(buf.toString("utf8")) as Meta;
+  } catch {
+    return null;
+  }
+}
+
 export async function createLetter(raw: unknown, clock: Clock = systemClock): Promise<CreatedLetter> {
   const input = CreateLetterSchema.parse(raw);
 
@@ -179,10 +220,12 @@ export async function createLetter(raw: unknown, clock: Clock = systemClock): Pr
   const token = sealLetter({ wrap: input.wrap, message, signature, anonymous: input.anonymous, phoneHash, revealAt, createdAt: now }, letterKeyHex());
 
   const used = await mutateStore((s) => {
+    purgeExpired(s, now.getTime());
     if (s.optOuts.some((o) => o.phoneHash === phoneHash)) return -1;
     const n = s.letterCounts[phoneHash] ?? 0;
     if (n >= MAX_LETTERS_PER_NUMBER) return n;
     s.letterCounts[phoneHash] = n + 1;
+    setExpiry(s, `c:${phoneHash}`, retentionEnd(revealAt));
     return n;
   });
   if (used === -1) throw new AppError("forbidden", "Esa persona eligió no recibir cartas de ChristmasByou.");
@@ -215,18 +258,26 @@ export async function stopLetter(token: string): Promise<void> {
     return;
   }
   await mutateStore((s) => {
+    purgeExpired(s, Date.now());
+    // Las marcas de ALTO se conservan (solo huellas irreversibles) para respetar siempre la petición.
     if (!s.optOuts.some((o) => o.phoneHash === phoneHash)) s.optOuts.push({ phoneHash, createdAt: new Date().toISOString() });
   });
 }
 
 /** Reportar: la carta queda retenida (nunca más se muestra) hasta revisión humana. */
 export async function reportLetter(token: string, reason: string): Promise<void> {
-  const metaBuf = token.split(".")[0] ? unseal(token.split(".")[0]!, letterKeyHex(), "meta") : null;
-  if (!metaBuf) return;
+  const meta = metaOf(token);
+  if (!meta) return;
+  const revealAt = new Date(meta.r);
+  if (Number.isNaN(revealAt.getTime())) return;
   const hash = tokenHash(token);
+  const now = new Date();
   await mutateStore((s) => {
+    purgeExpired(s, now.getTime());
     if (!s.letterHolds.includes(hash)) s.letterHolds.push(hash);
-    s.letterReports.push({ id: hash.slice(0, 16), reason: sanitizeUserText(reason, 200), createdAt: new Date().toISOString() });
+    s.letterReports.push({ id: hash.slice(0, 16), reason: sanitizeUserText(reason, 200), createdAt: now.toISOString() });
+    setExpiry(s, `h:${hash}`, retentionEnd(revealAt));
+    setExpiry(s, `r:${hash.slice(0, 16)}`, retentionEnd(revealAt));
   });
 }
 

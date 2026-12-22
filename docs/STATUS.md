@@ -1,19 +1,15 @@
-# Status Aguinaldo — 20 dic 2026
+# Estado del proyecto — ChristmasByou
 
 | Área | Estado |
 |---|---|
-| Repo / CI / tokens WCAG | ✅ |
-| Tests negativos de sellado | ✅ 13 unit tests |
-| Crear Navidad + llave + cookie | ✅ |
-| Aldea, agenda, armador 5 pasos, bandeja wa.me | ✅ |
-| Apertura sellada / revelada | ✅ |
-| Fotos / mural / Cloud API | 🔒 flags off |
-| Postgres RLS en prod | ⚠️ SQL listo; runtime JSON local |
-| Lighthouse / Playwright browsers / k6 carga | NO EJECUTADO (scripts listos) |
-| Dominio custom / Meta templates | 🔒 HITL |
-
-## Estado 2026-12-22 (ChristmasByou)
-- Estudio /crear, guardado sellado (token AES-256-GCM sin estado), /c/[token] con cuenta regresiva y apertura, ALTO y Reportar, Inicio según ref-home.
-- Límite de 2 cartas por número, ALTO y reportes: estado en archivo JSON local; en Vercel vive en /tmp (por instancia, efímero). 🔒 Pendiente base persistente (Mongo Atlas / Neon / Upstash) para garantía global.
-- Música: melodía de dominio público sintetizada con Web Audio (sin archivos).
-- No verificado: WebKit, Lighthouse, dispositivos reales.
+| Intro cinemática y apertura de portada | Hecho |
+| Estudio de cartas (6 envoltorios, 5 plantillas, vista previa, borrador local sin teléfonos) | Hecho |
+| Sellado AES-256-GCM, apertura por reloj de servidor, ALTO, Reportar | Hecho |
+| Retención de 30 días tras la entrega (purga + caducidad de enlace) | Hecho |
+| Privacidad, Contacto, Términos y pie de página Logic Code Spot | Hecho |
+| Disuasión de copia en la carta y la vista previa | Hecho |
+| Responsive 320–1920 px, sin scroll horizontal | Verificado (Chromium) |
+| Persistencia global de cupos/ALTO/reportes | Pendiente (requiere base de datos persistente) |
+| Envío automático / programado por WhatsApp | Desactivado (requiere WhatsApp Business Platform) |
+| Revisión legal de la política (Ley 172-13, República Dominicana) | Pendiente |
+| WebKit / dispositivos reales / Lighthouse en CI | No verificado |

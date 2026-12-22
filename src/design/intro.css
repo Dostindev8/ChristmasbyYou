@@ -62,27 +62,20 @@ html[data-intro="1"] .living-snow { animation: fade-in 1.4s 0.8s ease-out both; 
   mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
   mask-composite: intersect;
 }
-.cover-img { object-fit: cover; }
+.cover-img { object-fit: cover; object-position: 50% 51%; }
 @keyframes cover-rise {
-  from { opacity: 0; transform: translateY(7%) scale(0.88) rotateX(10deg); filter: brightness(0.6); }
+  from { opacity: 0.02; transform: translateY(7%) scale(0.88) rotateX(10deg); filter: brightness(0.6); }
   to { opacity: 1; transform: none; filter: none; }
 }
 .intro[data-phase="opening"] .intro-cover { animation: cover-zoom 1.15s 1.2s cubic-bezier(0.5, 0, 0.9, 0.4) both; }
 @keyframes cover-zoom { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.4); } }
 
-/* Fila superior: logo oficial | separador | wordmark. */
-.cover-brand { position: absolute; z-index: 3; top: 3.6%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 4cqw; }
-.cover-brand img { width: 20cqw; height: auto; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55)); }
-.cover-brand i { width: 1px; height: 9cqw; background: rgba(246, 236, 217, 0.42); }
-.codespot { font-family: var(--font-body-loaded), var(--font-body); font-size: 9.2cqw; font-weight: 500; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
-.codespot b { font-weight: 800; color: #4ea7ff; }
-
 /* Tapa: misma foto recortada al rectángulo de la tarjeta; gira en 3D desde su borde izquierdo. */
 .cover-lid, .cover-inside {
   position: absolute; inset: 0;
-  clip-path: polygon(28.4% 21.3%, 91% 20.9%, 91.2% 85.8%, 28.4% 83.8%);
+  clip-path: polygon(24.5% 9.9%, 87% 9.9%, 87% 81.6%, 24.5% 81.6%);
 }
-.cover-lid { z-index: 2; transform-origin: 28.4% 52%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cover-lid { z-index: 2; transform-origin: 24.5% 46%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .intro[data-phase="opening"] .cover-lid { animation: lid-open 1.05s 0.5s cubic-bezier(0.55, 0, 0.25, 1) both; }
 @keyframes lid-open { to { transform: rotateY(-158deg); } }
 
@@ -95,11 +88,11 @@ html[data-intro="1"] .living-snow { animation: fade-in 1.4s 0.8s ease-out both; 
 .intro[data-phase="opening"] .cover-inside { animation: fade-in 0.5s 0.5s ease-out both; }
 
 /* Texto real (HTML) sobre la tapa. */
-.cover-face { position: absolute; z-index: 2; left: 28.4%; width: 62.6%; top: 21.8%; display: grid; justify-items: center; text-align: center; }
-.cover-face img { width: 24%; height: auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)); }
-.cover-title { margin: 2.2cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 7.6cqw; font-weight: 700; letter-spacing: -0.015em; color: var(--cream-100); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55); line-height: 1.05; }
+.cover-face { position: absolute; z-index: 2; left: 24.5%; width: 62.5%; top: 10.6%; display: grid; justify-items: center; text-align: center; }
+.cover-face img { width: 31%; height: auto; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)); }
+.cover-title { margin: 1.6cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 7.4cqw; font-weight: 700; letter-spacing: -0.015em; color: var(--cream-100); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55); line-height: 1.05; }
 .cover-title em { font-style: normal; color: var(--gold-400); }
-.cover-tag { margin: 1.4cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 3.4cqw; line-height: 1.22; color: var(--cream-100); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.cover-tag { margin: 1.2cqw 0 0; font-family: var(--font-display-loaded), var(--font-display); font-size: 3.4cqw; line-height: 1.22; color: var(--cream-100); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
 .cover-tag strong { color: var(--gold-400); font-size: 1.28em; font-weight: 700; }
 
 /* Barrido de luz (2.4 s) sobre la carta. */
@@ -113,14 +106,14 @@ html[data-intro="1"] .living-snow { animation: fade-in 1.4s 0.8s ease-out both; 
 
 /* Lazo: brillo que respira desde 3.5 s; destello al abrir. */
 .cover-bow {
-  position: absolute; z-index: 3; left: 56%; top: 51%; width: 44cqw; aspect-ratio: 1.15; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
+  position: absolute; z-index: 3; left: 53%; top: 47.5%; width: 40cqw; aspect-ratio: 1.15; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(closest-side, rgba(255, 226, 140, 0.8), rgba(245, 186, 62, 0.28) 55%, transparent 80%);
   opacity: 0; animation: bow-glow 2.6s 3.5s ease-in-out infinite;
 }
 @keyframes bow-glow { 0%, 100% { opacity: 0.12; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.06); } }
 .intro[data-phase="opening"] .cover-bow { animation: bow-pop 0.8s 0.1s ease-out both; }
 @keyframes bow-pop { 0% { opacity: 0.2; } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
-.cover-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 56% 51%, rgba(255, 244, 205, 0.95), rgba(255, 214, 120, 0.4) 35%, transparent 65%); }
+.cover-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 53% 47.5%, rgba(255, 244, 205, 0.95), rgba(255, 214, 120, 0.4) 35%, transparent 65%); }
 .intro[data-phase="opening"] .cover-flash { animation: flash 0.9s 0.25s ease-out both; }
 @keyframes flash { 0% { opacity: 0; } 25% { opacity: 0.85; } 100% { opacity: 0; } }
 
@@ -171,8 +164,9 @@ html[data-intro="1"] .living-snow { animation: fade-in 1.4s 0.8s ease-out both; 
 
 /* Transición corta (250 ms) al navegar dentro del sitio. */
 .stage { animation: route-in 250ms ease-out backwards; }
-@keyframes route-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.exp[data-phase="opening"] .stage { animation: none; }
+/* Opacidad inicial 0.02 (no 0): Chrome ignora para el LCP el contenido con opacity:0 y dejaba la página sin LCP. */
+@keyframes route-in { from { opacity: 0.02; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.exp[data-phase="opening"] .stage { animation: route-in 250ms ease-out backwards; }
 
 .replay-intro {
   display: inline-flex; align-items: center; gap: 8px; margin: 18px auto 0; min-height: 44px; padding: 0 18px;

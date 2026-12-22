@@ -11,7 +11,7 @@ Estado: **provisional**. El generador entrega ~1024–1280 px de ancho; no hay b
 | `wraps/{box,bag,ornament,stocking,letter,party}.jpg` | 864×1152 | Miniaturas 97×122 del paso 1 | Primer plano del protagonista sobre azul noche con bokeh dorado; sin texto | Provisional |
 | `brand/lcs-badge.png` | 342×292 | Logo oficial LCS (navbar y vista previa) | — (archivo oficial del usuario) | **Pendiente**: se necesita PNG ≥1024 px transparente o SVG |
 
-| scene/cover-card.jpg | 768x1024 | Portada de la intro (tarjeta azul, lazo dorado, pueblo nevado, farol) | Foto de tarjeta navy con lazo de satén dorado, aldea nevada, farol y bokeh; parte superior libre; sin texto | Provisional (el texto y el logo son HTML) |
+| scene/cover-card-v2.jpg | 720x1280 | Portada de la intro (tarjeta azul, lazo dorado, pueblo nevado, farol) | Foto de tarjeta navy con lazo de satén dorado, aldea nevada, farol y bokeh; parte superior libre; sin texto | Provisional (el texto y el logo son HTML) |
 | scene/home-scene.jpg | 1024x768 | Escena de Inicio | Farol, tarjeta crema con lazo rojo y sello, muñeco de nieve, regalo y cabaña iluminada; sin texto | Provisional |
 | scene/bg-mobile.jpg | 576x1024 | Fondo vivo en móvil | Árbol con luces, cabaña nevada, noche azul, bokeh; sin texto | Provisional (falta 1440x2560) |
 

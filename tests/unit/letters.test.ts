@@ -121,6 +121,39 @@ describe("crear carta", () => {
   });
 });
 
+describe("retención de 30 días tras la entrega", () => {
+  it("a los 30 días de la apertura la carta ya no se entrega ni se descifra", async () => {
+    const c = await createLetter(valid(), NOW);
+    expect(viewLetter(c.token, freezeClock("2027-01-23T23:59:59Z")).state).toBe("revealed");
+    expect(viewLetter(c.token, freezeClock("2027-01-24T04:00:00Z")).state).toBe("expired");
+  });
+  it("purgeExpired borra cupos, retenciones y reportes vencidos y conserva los vigentes", async () => {
+    const { readStore } = await import("@/db/store");
+    const { purgeExpired } = await import("@/lib/letters");
+    const c = await createLetter(valid(), NOW);
+    await reportLetter(c.token, "prueba");
+    const before = readStore();
+    expect(Object.keys(before.letterCounts)).toHaveLength(1);
+    expect(before.letterHolds).toHaveLength(1);
+    const early = structuredClone(before);
+    expect(purgeExpired(early, Date.parse("2027-01-01T00:00:00Z"))).toBe(0);
+    const late = structuredClone(before);
+    expect(purgeExpired(late, Date.parse("2027-01-24T04:00:01Z"))).toBe(3);
+    expect(late.letterCounts).toEqual({});
+    expect(late.letterHolds).toEqual([]);
+    expect(late.letterReports).toEqual([]);
+  });
+  it("las marcas de ALTO no se purgan (solo huellas irreversibles)", async () => {
+    const { readStore } = await import("@/db/store");
+    const { purgeExpired } = await import("@/lib/letters");
+    const c = await createLetter(valid(), NOW);
+    await stopLetter(c.token);
+    const s = readStore();
+    purgeExpired(s, Date.parse("2030-01-01T00:00:00Z"));
+    expect(s.optOuts).toHaveLength(1);
+  });
+});
+
 describe("ALTO y reportes", () => {
   it("ALTO detiene la carta y bloquea nuevas al mismo número", async () => {
     const c = await createLetter(valid(), NOW);

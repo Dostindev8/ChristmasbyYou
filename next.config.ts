@@ -25,7 +25,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/privacidad", destination: "/legal/privacidad", permanent: false },
       { source: "/terminos", destination: "/legal/terminos", permanent: false },
-      { source: "/contacto", destination: "/legal/reportar", permanent: false },
     ];
   },
   async headers() {
@@ -40,6 +39,11 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         ],
+      },
+      {
+        // Imágenes estáticas versionadas por nombre: caché larga en CDN y navegador.
+        source: "/:dir(scene|wraps|brand)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
     ];
   },

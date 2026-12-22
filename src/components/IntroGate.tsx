@@ -130,24 +130,14 @@ export function IntroGate({ children }: { children: ReactNode }) {
           <span className="intro-lantern" aria-hidden />
 
           <div className="intro-cover">
-            <Image className="cover-img" src="/scene/cover-card.jpg" alt="" fill priority sizes="(max-width: 767px) 100vw, 740px" quality={80} />
-
-            <div className="cover-brand">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} />
-              <i aria-hidden />
-              <span className="codespot">
-                code<b>spot</b>
-              </span>
-            </div>
+            <Image className="cover-img" src="/scene/cover-card-v2.jpg" alt="" fill priority sizes="(max-width: 767px) 100vw, 740px" quality={80} />
 
             <div className="cover-inside" aria-hidden />
 
             <div className="cover-lid">
-              <Image className="cover-img" src="/scene/cover-card.jpg" alt="" fill sizes="(max-width: 767px) 100vw, 740px" quality={80} />
+              <Image className="cover-img" src="/scene/cover-card-v2.jpg" alt="" fill sizes="(max-width: 767px) 100vw, 740px" quality={80} />
               <div className="cover-face">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/lcs-badge.png" alt="" width={342} height={292} />
+                <Image src="/brand/lcs-badge.png" alt="" width={342} height={292} sizes="(max-width: 767px) 30vw, 160px" quality={75} />
                 <p className="cover-title">
                   Christmas<em>Byou</em>
                 </p>
@@ -162,7 +152,7 @@ export function IntroGate({ children }: { children: ReactNode }) {
 
             <span className="cover-bow" aria-hidden />
             <span className="cover-flash" aria-hidden />
-            <SparkBurst active={phase === "opening"} className="cover-sparks" originX={0.5} originY={0.93} />
+            <SparkBurst active={phase === "opening"} className="cover-sparks" originX={0.53} originY={0.475} />
 
             <button type="button" className="intro-open" onClick={open} disabled={phase === "opening"}>
               <Mail size={22} aria-hidden />

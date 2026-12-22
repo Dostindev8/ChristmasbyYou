@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Gift, Lock, ShieldAlert } from "lucide-react";
 import type { LetterView } from "@/lib/letters";
+import { useContentProtection } from "@/lib/protect";
 import { WRAPS, type WrapId } from "@/lib/studio";
 import { useAudio } from "./AudioProvider";
 import { SparkBurst } from "./SparkBurst";
@@ -20,8 +21,7 @@ function Frame({ wrap, opening, children }: { wrap: WrapId; opening?: boolean; c
   return (
     <div className={`reader-frame${opening ? " is-opening" : ""}`}>
       <Image className="reader-scene" src={scene(wrap)} alt="" fill priority sizes="(max-width: 767px) 100vw, 720px" quality={80} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="reader-logo" src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} />
+      <Image className="reader-logo" src="/brand/lcs-badge.png" alt="Logic Code Spot Software Solutions" width={342} height={292} sizes="(max-width: 767px) 16vw, 110px" quality={75} />
       {children}
     </div>
   );
@@ -82,6 +82,18 @@ function Sealed({ view }: { view: Extract<Shown, { state: "sealed" }> }) {
         Si no quieres recibir cartas de ChristmasByou, podrás decir ALTO cuando se abra.
       </p>
     </div>
+  );
+}
+
+/** La carta abierta: sin selección/arrastre/copia, marca de agua discreta y difuminada si la pestaña se oculta. */
+function ProtectedLetter({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLElement | null>(null);
+  useContentProtection(ref);
+  return (
+    <article className="reader-letter protected" ref={ref} aria-label="Tu carta">
+      <span className="watermark" aria-hidden />
+      {children}
+    </article>
   );
 }
 
@@ -152,10 +164,10 @@ function Revealed({ view, token }: { view: Extract<Shown, { state: "revealed" }>
         </>
       ) : (
         <>
-          <article className="reader-letter" aria-label="Tu carta">
+          <ProtectedLetter>
             <p className="msg">{view.message}</p>
             <p className="sig">{view.anonymous || !view.signature ? "Con cariño, alguien que te quiere" : `— ${view.signature}`}</p>
-          </article>
+          </ProtectedLetter>
           <div className="reader-actions">
             {confirm ? (
               <>
@@ -191,11 +203,19 @@ export function LetterReader({ view, token }: { view: Shown; token: string }) {
   if (view.state === "revealed") return <Revealed view={view} token={token} />;
   return (
     <div className="reader-card">
-      <h1>{view.state === "held" ? "Esta carta está en revisión" : "Esta persona dejó de recibir cartas"}</h1>
+      <h1>
+        {view.state === "held"
+          ? "Esta carta está en revisión"
+          : view.state === "expired"
+            ? "Esta carta ya no está disponible"
+            : "Esta persona dejó de recibir cartas"}
+      </h1>
       <p className="reader-lead">
         {view.state === "held"
           ? "La retuvimos para cuidar a quien la recibe. Aparecerá si pasa la revisión."
-          : "Pidió no recibir más cartas de ChristmasByou, y lo respetamos."}
+          : view.state === "expired"
+            ? "Por privacidad, las cartas se eliminan 30 días después de su entrega."
+            : "Pidió no recibir más cartas de ChristmasByou, y lo respetamos."}
       </p>
       <Link className="btn btn-ghost" href="/">
         Ir al inicio

@@ -15,3 +15,8 @@ test-results
 Thumbs.db
 
 .vercel
+
+# Material interno (especificación, referencias de diseño, auditorías): solo local.
+private/
+.env.*
+!.env.example

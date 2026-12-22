@@ -277,7 +277,7 @@ export function outbox(treeId: string) {
     notice: `Todo lo pendiente se entregará el ${sendDateLabel(tree.sendDate, tree.year)} a medianoche.`,
     channel: activeChannel().id,
     honesty:
-      "WhatsApp Cloud API está apagado. Programar genera enlaces wa.me para que TÚ envíes desde tu propio WhatsApp. Aguinaldo no manda mensajes a terceros sin tu confirmación.",
+      "WhatsApp Cloud API está apagado. Programar genera enlaces wa.me para que TÚ envíes desde tu propio WhatsApp. ChristmasByou no manda mensajes a terceros sin tu confirmación.",
     rows,
   };
 }

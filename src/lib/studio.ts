@@ -39,14 +39,22 @@ export function templateText(id: StudioTemplateId): string {
   return STUDIO_TEMPLATES.find((t) => t.id === id)?.text ?? "";
 }
 
-/** Recorta a MESSAGE_MAX contando caracteres Unicode (no unidades UTF-16 partidas). */
+const segmenter: Intl.Segmenter | null =
+  typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("es", { granularity: "grapheme" }) : null;
+
+/** Caracteres percibidos por el usuario: 🇩🇴, 👨‍👩‍👧 o «é» (e + acento) cuentan como 1. Sin Segmenter, por code points. */
+function graphemes(value: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(value), (s) => s.segment) : Array.from(value);
+}
+
+/** Recorta a MESSAGE_MAX caracteres percibidos (nunca parte un emoji ni separa una letra de su acento). */
 export function clampMessage(value: string): string {
-  const chars = Array.from(value);
+  const chars = graphemes(value);
   return chars.length <= MESSAGE_MAX ? value : chars.slice(0, MESSAGE_MAX).join("");
 }
 
 export function messageLength(value: string): number {
-  return Array.from(value).length;
+  return graphemes(value).length;
 }
 
 /**
