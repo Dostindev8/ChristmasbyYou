@@ -70,6 +70,11 @@ export type StoreShape = {
   optOuts: OptOut[];
   reports: Report[];
   thanks: Thanks[];
+  /** Cartas selladas por número (HMAC del teléfono → cantidad). */
+  letterCounts: Record<string, number>;
+  /** Cartas detenidas con ALTO o retenidas por un reporte (hash del token). */
+  letterHolds: string[];
+  letterReports: { id: string; reason: string; createdAt: string }[];
 };
 
 export const emptyStore = (): StoreShape => ({
@@ -80,4 +85,8 @@ export const emptyStore = (): StoreShape => ({
   optOuts: [],
   reports: [],
   thanks: [],
+  letterCounts: {},
+  letterHolds: [],
+  letterReports: [],
 });
+

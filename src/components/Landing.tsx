@@ -85,7 +85,7 @@ export function Landing() {
         <section className="section">
           <h2>Privacidad</h2>
           <div className="grid3">
-            <article className="card-app"><h3>Sellado</h3><p>Nadie lee tus regalos antes de tiempo, ni nosotros.</p></article>
+            <article className="card-app"><h3>Sellado</h3><p>Tus cartas no se entregan antes de su fecha.</p></article>
             <article className="card-app"><h3>Tú decides</h3><p>Hasta 2 cartas por número. El destinatario puede decir ALTO.</p></article>
             <article className="card-app"><h3>Moderación</h3><p>Texto filtrado. Fotos apagadas hasta pasar la compuerta de seguridad.</p></article>
           </div>

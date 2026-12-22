@@ -43,7 +43,7 @@ export class AppError extends Error {
 
 export const PUBLIC_ERRORS = {
   credentials: "No pudimos abrir esa Navidad. Revisa tu llave.",
-  tooEarly: "Este regalo se abre el {fecha}. Ni siquiera nosotros lo hemos leído.",
+  tooEarly: "Este regalo se abre el {fecha}. Hasta entonces permanece sellado.",
   contactLimit: "Ya tienes 2 regalos para {nombre}. Dos sorpresas son suficiente para una sola persona.",
   treeFull: "Tu Navidad ya recibió todos los regalos que caben bajo el árbol. ¡Feliz Navidad!",
   invalidPhone: "Revisa este número: parece incompleto. Ejemplo: +1 809 555 0100.",

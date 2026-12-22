@@ -18,6 +18,16 @@ const csp = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Next 16 solo sirve calidades declaradas; cualquier otra devuelve 400 y la imagen queda invisible.
+  images: { qualities: [70, 75, 80], formats: ["image/avif", "image/webp"] },
+  async redirects() {
+    // Rutas públicas del menú → páginas legales existentes (una sola fuente de contenido).
+    return [
+      { source: "/privacidad", destination: "/legal/privacidad", permanent: false },
+      { source: "/terminos", destination: "/legal/terminos", permanent: false },
+      { source: "/contacto", destination: "/legal/reportar", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

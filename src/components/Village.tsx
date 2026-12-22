@@ -2,7 +2,7 @@ export function Village({ gifts = 0 }: { gifts?: number }) {
   const lights = Math.min(14, Math.max(4, gifts + 4));
   return (
     <div className="village-art" aria-hidden>
-      <svg viewBox="0 0 640 520" width="100%" height="auto" role="presentation">
+      <svg viewBox="0 0 640 520" width="100%" style={{ height: "auto" }} role="presentation">
         <defs>
           <radialGradient id="sky" cx="70%" cy="20%">
             <stop offset="0%" stopColor="#4a6fb3" />
@@ -54,3 +54,4 @@ export function Village({ gifts = 0 }: { gifts?: number }) {
     </div>
   );
 }
+

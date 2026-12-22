@@ -1,0 +1,82 @@
+/* ── Inicio (ref-home) ──────────────────────────────────────────── */
+.home { padding: clamp(20px, 3.2vw, 44px) clamp(18px, 3.4vw, 52px) clamp(24px, 3.4vw, 44px); }
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+}
+.home-copy { position: relative; padding-top: 28px; }
+.home h1 {
+  position: relative;
+  margin: 0 0 14px;
+  font-family: var(--font-display-loaded), var(--font-display);
+  font-size: clamp(36px, 4.6vw, 60px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--cream-100);
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+}
+.home h1 em {
+  font-style: normal;
+  background: linear-gradient(180deg, #ffe6a0 0%, var(--gold-400) 55%, #c98f1b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(245, 186, 62, 0.6);
+  border-radius: 2px;
+}
+.home h1 .title-hat { left: -0.1em; top: -0.72em; width: 0.8em; }
+.home-lead { margin: 0 0 18px; max-width: 30em; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--cream-muted); }
+.home-notice {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 22px; max-width: 32em; padding: 12px 16px;
+  border: 1px solid rgba(46, 204, 113, 0.35); border-radius: var(--radius-panel);
+  background: rgba(14, 70, 44, 0.45); color: var(--cream-100); font-size: 14px; line-height: 1.45;
+}
+.home-notice svg { flex: none; color: #4cdb8a; }
+.home-cta { display: flex; flex-wrap: wrap; gap: 14px; }
+.home .btn.home-primary { margin: 0; width: auto; min-width: 220px; padding: 0 26px; min-height: 52px; text-decoration: none; }
+.btn.home-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 24px; border-radius: var(--radius-pill);
+  border: 1px solid rgba(246, 236, 217, 0.35); background: rgba(2, 23, 56, 0.55);
+  color: var(--cream-100); font-weight: 600; text-decoration: none;
+}
+.btn.home-secondary:hover { border-color: var(--gold-400); }
+
+.home-art {
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-panel);
+  box-shadow: 0 0 0 1.5px rgba(245, 186, 62, 0.9), 0 0 0 6px rgba(245, 186, 62, 0.12), 0 26px 60px rgba(0, 0, 0, 0.55);
+  background: #07142e;
+}
+.home-art img:not(.home-logo) { object-fit: cover; }
+.home-logo { position: absolute; z-index: 2; top: 6%; left: 50%; width: 15%; height: auto; transform: translateX(-50%); filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55)); }
+
+.home-how { margin-top: clamp(24px, 3vw, 40px); }
+.home-how h2 {
+  display: flex; align-items: center; gap: 16px; margin: 0 0 14px;
+  font-family: var(--font-display-loaded), var(--font-display); font-size: clamp(20px, 2vw, 26px); color: var(--cream-100);
+}
+.home-how h2 i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-gold), transparent); }
+.home-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.home-step {
+  display: flex; align-items: center; gap: 16px; padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius-panel); background: rgba(2, 23, 56, 0.62);
+}
+.home-step-ico { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: #fff; }
+.home-step-ico.is-violet { background: radial-gradient(circle at 30% 25%, #8a6bff, #4a2fb0); }
+.home-step-ico.is-navy { background: radial-gradient(circle at 30% 25%, #3b4f7e, #17274d); }
+.home-step-ico.is-green { background: radial-gradient(circle at 30% 25%, #3adb7c, #138a46); }
+.home-step h3 { margin: 0 0 4px; font-size: 16px; color: var(--cream-100); }
+.home-step p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--cream-muted); }
+
+@media (max-width: 899px) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-copy { padding-top: 34px; }
+  .home-steps { grid-template-columns: 1fr; }
+  .home .btn.home-primary, .btn.home-secondary { flex: 1 1 100%; }
+}

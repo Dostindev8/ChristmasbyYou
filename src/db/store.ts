@@ -1,26 +1,51 @@
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { emptyStore, type StoreShape } from "./types";
 
-const FILE = join(process.cwd(), "data", "aguinaldo.json");
+// En Vercel el disco del proyecto es de solo lectura: se usa el temporal de la instancia
+// (efímero, mejor esfuerzo). Una base persistente sigue 🔒 pendiente de credenciales.
+const FILE = process.env.VERCEL ? join("/tmp", "aguinaldo.json") : join(process.cwd(), "data", "aguinaldo.json");
 
-let mem: StoreShape | null = null;
-let chain: Promise<void> = Promise.resolve();
+// Estado compartido por proceso: en desarrollo Next compila páginas y rutas API por separado,
+// así que el caché vive en globalThis para que ambos vean los mismos datos.
+type Cache = { mem: StoreShape | null; mtime: number; chain: Promise<void> };
+const g = globalThis as unknown as { __aguinaldoStore?: Cache };
+const cache: Cache = (g.__aguinaldoStore ??= { mem: null, mtime: 0, chain: Promise.resolve() });
+
+function fileMtime(): number {
+  try {
+    return statSync(/* turbopackIgnore: true */ FILE).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
 
 function load(): StoreShape {
-  if (mem) return mem;
-  if (!existsSync(/* turbopackIgnore: true */ FILE)) {
-    mem = emptyStore();
-    return mem;
+  const disk = fileMtime();
+  // Recarga solo si otro proceso/instancia escribió el archivo después de nuestra última lectura/escritura.
+  if (cache.mem && disk === cache.mtime) return cache.mem;
+  if (disk === 0) {
+    cache.mem ??= emptyStore();
+    return cache.mem;
   }
-  mem = JSON.parse(readFileSync(/* turbopackIgnore: true */ FILE, "utf8")) as StoreShape;
-  return mem;
+  try {
+    cache.mem = { ...emptyStore(), ...(JSON.parse(readFileSync(/* turbopackIgnore: true */ FILE, "utf8")) as Partial<StoreShape>) };
+  } catch {
+    cache.mem ??= emptyStore();
+  }
+  cache.mtime = disk;
+  return cache.mem;
 }
 
 function persist(next: StoreShape) {
-  mkdirSync(dirname(FILE), { recursive: true });
-  writeFileSync(FILE, JSON.stringify(next), { encoding: "utf8", mode: 0o600 });
-  mem = next;
+  cache.mem = next;
+  try {
+    mkdirSync(dirname(FILE), { recursive: true });
+    writeFileSync(FILE, JSON.stringify(next), { encoding: "utf8", mode: 0o600 });
+    cache.mtime = fileMtime();
+  } catch {
+    // Disco no disponible: el estado vive en la memoria de la instancia (mejor esfuerzo).
+  }
 }
 
 export function readStore(): StoreShape {
@@ -28,13 +53,13 @@ export function readStore(): StoreShape {
 }
 
 export async function mutateStore<T>(fn: (s: StoreShape) => T): Promise<T> {
-  const run = chain.then(() => {
+  const run = cache.chain.then(() => {
     const s = load();
     const result = fn(s);
     persist(s);
     return result;
   });
-  chain = run.then(
+  cache.chain = run.then(
     () => undefined,
     () => undefined,
   );
@@ -42,5 +67,6 @@ export async function mutateStore<T>(fn: (s: StoreShape) => T): Promise<T> {
 }
 
 export function resetStoreForTests(initial?: StoreShape) {
-  mem = initial ? structuredClone(initial) : emptyStore();
+  cache.mem = initial ? structuredClone(initial) : emptyStore();
+  cache.mtime = fileMtime();
 }

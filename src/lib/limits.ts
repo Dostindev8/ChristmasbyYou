@@ -28,25 +28,32 @@ export function sendDateLabel(code: SendDateCode, year: number): string {
   }
 }
 
-export function revealAtUtc(code: SendDateCode, year: number, timeZone: string): Date {
-  const monthDay =
-    code === "jan-6"
-      ? { y: year + 1, m: 1, d: 6 }
-      : { y: year, m: 12, d: code === "dec-24" ? 24 : code === "dec-25" ? 25 : 31 };
-  const asLocal = `${monthDay.y}-${String(monthDay.m).padStart(2, "0")}-${String(monthDay.d).padStart(2, "0")}T00:00:00`;
-  const utcGuess = new Date(`${asLocal}Z`);
-  const inTz = new Intl.DateTimeFormat("en-US", {
+/** Desfase (ms) de la zona horaria respecto a UTC en el instante dado: hora local − UTC. */
+function tzOffsetMs(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
-    hour12: false,
+    hourCycle: "h23",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-  }).formatToParts(utcGuess);
-  const get = (t: Intl.DateTimeFormatPartTypes) => inTz.find((p) => p.type === t)?.value ?? "00";
-  const tzHour = Number(get("hour"));
-  const tzMin = Number(get("minute"));
-  const offsetMs = tzHour * 3600000 + tzMin * 60000;
-  return new Date(utcGuess.getTime() - offsetMs);
+    second: "2-digit",
+  }).formatToParts(at);
+  const n = (t: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === t)?.value ?? "0");
+  const localAsUtc = Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second"));
+  return localAsUtc - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Instante UTC en que empieza (00:00 locales) la fecha elegida en `timeZone`. */
+export function revealAtUtc(code: SendDateCode, year: number, timeZone: string): Date {
+  const monthDay =
+    code === "jan-6"
+      ? { y: year + 1, m: 1, d: 6 }
+      : { y: year, m: 12, d: code === "dec-24" ? 24 : code === "dec-25" ? 25 : 31 };
+  const localMidnightAsUtc = Date.UTC(monthDay.y, monthDay.m - 1, monthDay.d, 0, 0, 0);
+  // Dos pasadas por si el desfase cambia (horario de verano) entre la estimación y el resultado.
+  let utc = localMidnightAsUtc - tzOffsetMs(new Date(localMidnightAsUtc), timeZone);
+  utc = localMidnightAsUtc - tzOffsetMs(new Date(utc), timeZone);
+  return new Date(utc);
 }

@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
+import { AudioProvider } from "@/components/AudioProvider";
+import { LivingScene } from "@/components/LivingScene";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display-loaded", display: "swap" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body-loaded", display: "swap" });
+const display = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display-loaded",
+  display: "swap",
+});
+const body = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body-loaded", display: "swap" });
 
 export const metadata: Metadata = {
   applicationName: "ChristmasByou",
@@ -16,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0B1A3A",
+  themeColor: "#01132E",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,8 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body className={`${display.variable} ${body.variable}`} style={{ ["--font-display" as string]: "var(--font-display-loaded), Georgia, serif", ["--font-body" as string]: "var(--font-body-loaded), system-ui, sans-serif" }}>
-        {children}
+        <LivingScene />
+        <AudioProvider>{children}</AudioProvider>
       </body>
     </html>
   );
 }
+

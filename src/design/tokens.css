@@ -51,11 +51,29 @@
   --dur-ui: 250ms;
   --dur-ceremony: 800ms;
 
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Source Serif 4", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
 
   --touch: 44px;
   --read-max: 68ch;
+
+  /* ChristmasByou — tokens del super prompt (§2). Los anteriores se conservan (EXTEND-NEVER-OVERWRITE). */
+  --navy-950: #01132e;
+  --navy-900: #021738;
+  --gold-400: #f5ba3e;
+  --cream-100: #f6ecd9;
+  --xmas-red: #b5121b;
+  --line-gold: rgba(245, 186, 62, 0.55);
+  --mac-red: #f93854;
+  --mac-yellow: #febc2e;
+  --mac-green: #12c93f;
+  --radius-window: 24px;
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --cream-muted: rgba(246, 236, 217, 0.82);
+
+  /* Unidad de lienzo: 1 u = 1 px en el mockup de 1586 px. Escala fluida hasta 1586 px de ancho. */
+  --u: calc(min(100vw, 1586px) / 1586);
 }
 
 @media (prefers-reduced-motion: reduce) {
